@@ -1,0 +1,2141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Haikyu!! Fly High — Contest Bot Configurator v2</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #eef2f6;
+      color: #1e293b;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    /* In-game gymnasium court styling matching Team Lineup screenshot */
+    .game-arena-bg {
+      background: linear-gradient(180deg, #217a8c 0%, #2f9eb0 35%, #37acc0 100%);
+    }
+    .game-wood-floor {
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.04) 0px,
+          rgba(255, 255, 255, 0.04) 24px,
+          rgba(160, 108, 42, 0.04) 24px,
+          rgba(160, 108, 42, 0.04) 48px
+        ),
+        linear-gradient(180deg, #f3daaa 0%, #eccb8f 55%, #e5be79 100%);
+    }
+    /* Subtle hexagonal/chamfered card feel inspired by in-game cards */
+    .player-card {
+      background: linear-gradient(180deg, #ffffff 0%, #f8f5ee 100%);
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14);
+      transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .player-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(15, 23, 42, 0.18);
+    }
+    .player-card.card-targetable {
+      border-color: #ea580c;
+      box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.28), 0 8px 18px rgba(15, 23, 42, 0.18);
+    }
+    .player-card.drag-over {
+      border-color: #0e7490;
+      background: #ecfeff;
+      transform: scale(1.03);
+    }
+    .bench-chip {
+      transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .bench-chip:hover {
+      transform: translateX(-2px);
+    }
+    .help-tip {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 16px; height: 16px; border-radius: 9999px;
+      background: #e2e8f0; border: 1px solid #cbd5e1;
+      color: #475569; font-family: 'JetBrains Mono', monospace;
+      font-size: 10px; font-weight: 700; line-height: 1;
+      cursor: help; flex-shrink: 0; transition: all 0.15s ease;
+    }
+    .help-tip:hover, .help-tip:focus {
+      background: #ffedd5; border-color: #fb923c; color: #c2410c; outline: none;
+    }
+    .drop-active {
+      border-color: #0e7490 !important;
+      background-color: #ecfeff !important;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #e2e8f0; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-orange-200 selection:text-orange-950">
+
+  <!-- =====================================================================
+       IN-GAME STYLE TOP HEADER BAR (DARK SLATE NAVY)
+  ====================================================================== -->
+  <header class="sticky top-0 z-40 bg-[#1b2532] text-white border-b border-slate-700/80 shadow-md">
+    <div class="max-w-[1380px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+
+      <!-- Left: Title & Filename -->
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-[#ea6a1f] flex items-center justify-center shadow shrink-0">
+            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M12 2a14.5 14.5 0 0 0 0 20"></path>
+              <path d="M2 12a14.5 14.5 0 0 1 20 0"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight">
+              Team Lineup <span class="text-slate-400 font-semibold">· Bot Config</span>
+            </h1>
+            <div class="flex items-center gap-1.5 text-[11px] text-slate-400">
+              <span class="font-mono">config/</span>
+              <input id="configNameInput" type="text" maxlength="48" value="ma_config" aria-label="Config file name" class="w-32 sm:w-40 bg-slate-800/80 border border-slate-600/80 rounded px-1.5 py-0.5 font-mono text-[11px] font-bold text-white focus:outline-none focus:border-orange-400" />
+              <span class="font-mono">.txt</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center-Left: In-Game Mode Tabs (CC | Trial | Trial 2x) -->
+        <div class="inline-flex items-center rounded-lg bg-slate-900/80 p-0.5 border border-slate-700" role="tablist" aria-label="Game Mode">
+          <button type="button" data-mode="cc" class="mode-tab px-3.5 py-1.5 rounded-md text-xs font-bold transition">CC</button>
+          <button type="button" data-mode="it" class="mode-tab px-3.5 py-1.5 rounded-md text-xs font-bold transition">Trial</button>
+          <button type="button" data-mode="it2" class="mode-tab px-3.5 py-1.5 rounded-md text-xs font-bold transition">Trial 2×</button>
+        </div>
+      </div>
+
+      <!-- Right: Clean Action Buttons -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button id="btnBridgePing" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/70 text-[11px] font-medium text-slate-300 flex items-center gap-1.5 transition">
+          <span id="bridgeDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span id="bridgeLabel" data-i18n="bridge_offline">PC : Hors ligne</span>
+        </button>
+
+        <button id="btnOpenImport" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-slate-100 transition" data-i18n="btn_import">
+          Importer .txt
+        </button>
+
+        <button id="btnOpenSaved" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-slate-100 flex items-center gap-1.5 transition">
+          <span data-i18n="btn_saved">Mes Configs</span>
+          <span id="savedCountBadge" class="px-1.5 py-0.5 rounded bg-slate-700 font-mono text-[10px] text-white">0</span>
+        </button>
+
+        <button id="btnDownloadTxt" type="button" class="px-3.5 py-1.5 rounded-lg bg-[#ea6a1f] hover:bg-[#f97316] text-xs font-extrabold text-white shadow transition" data-i18n="btn_download">
+          Télécharger .txt
+        </button>
+
+        <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-700 ml-0.5" role="group" aria-label="Language">
+          <button id="btnLangFR" type="button" class="px-2 py-1 rounded text-[11px] font-mono font-bold transition">FR</button>
+          <button id="btnLangEN" type="button" class="px-2 py-1 rounded text-[11px] font-mono font-bold transition">EN</button>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       MAIN CONTENT
+  ====================================================================== -->
+  <main class="max-w-[1380px] mx-auto px-3 sm:px-5 py-4 space-y-5">
+
+    <!-- ===================================================================
+         HERO SECTION: IN-GAME TEAM LINEUP COURT REPLICA
+    ==================================================================== -->
+    <section class="rounded-2xl overflow-hidden shadow-xl border border-slate-300 bg-white">
+
+      <!-- Top Sub-Bar inside Court Frame: 2 Simple Modes + Guidance -->
+      <div class="bg-[#233142] text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-700/80">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-lg bg-slate-900/70 p-0.5 border border-slate-700">
+            <button id="btnCourtModeRoles" type="button" data-i18n="court_mode_roles" class="px-3 py-1 rounded-md text-xs font-bold transition">1. Rôles sur le terrain</button>
+            <button id="btnCourtModeSubs" type="button" data-i18n="court_mode_subs" class="px-3 py-1 rounded-md text-xs font-bold transition">2. Changements (Banc)</button>
+          </div>
+          <span id="courtActionHint" class="text-xs text-slate-300"></span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span id="modeInfoPill" class="text-[11px] font-mono text-slate-300 bg-slate-800/90 px-2.5 py-1 rounded-md border border-slate-700">Club Contest · 2 spikes/pt</span>
+          <button id="btnResetAll" type="button" data-i18n="btn_reset" class="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-semibold text-slate-300 transition">Réinitialiser</button>
+        </div>
+      </div>
+
+      <!-- COURT + RIGHT BENCH COLUMN (EXACT IN-GAME LAYOUT) -->
+      <div class="game-arena-bg grid grid-cols-1 lg:grid-cols-12 relative">
+
+        <!-- LEFT/CENTER: VOLLEYBALL COURT (10 cols) -->
+        <div class="lg:col-span-10 p-3 sm:p-5 flex flex-col justify-between">
+          <!-- Inner Wooden Court with White Lines -->
+          <div class="game-wood-floor rounded-xl border-[3px] border-white/85 shadow-inner p-4 sm:p-6 relative space-y-5">
+
+            <!-- Subtle court center / attack line -->
+            <div class="pointer-events-none absolute inset-x-0 top-[52%] border-t-2 border-white/60"></div>
+
+            <!-- TOP ROW (3 CARDS): 1 (Serve) — 6 — 5 -->
+            <div class="relative z-10 grid grid-cols-3 gap-3 sm:gap-5 max-w-3xl mx-auto">
+              <div id="slotWrap_1"></div>
+              <div id="slotWrap_6"></div>
+              <div id="slotWrap_5"></div>
+            </div>
+
+            <!-- BOTTOM ROW (4 CARDS): L (7) — 2 — 3 — 4 -->
+            <div class="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-5 max-w-4xl mx-auto pt-1">
+              <div id="slotWrap_7"></div>
+              <div id="slotWrap_2"></div>
+              <div id="slotWrap_3"></div>
+              <div id="slotWrap_4"></div>
+            </div>
+
+            <!-- Bottom-Left Rotation Button (just like in-game!) -->
+            <div class="relative z-10 flex flex-wrap items-center justify-between gap-2 pt-2">
+              <div class="flex items-center gap-2">
+                <button id="btnRotateStep" type="button" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/95 hover:bg-white border border-slate-300 shadow text-xs font-bold text-slate-800 transition">
+                  <svg class="w-4 h-4 text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path></svg>
+                  <span data-i18n="btn_rotation">Rotation</span>
+                  <span id="rotBadge" class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 font-mono text-[10px] text-slate-700">0</span>
+                </button>
+                <button id="btnRotateReset" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-white/85 hover:bg-white border border-slate-300 text-[11px] font-semibold text-slate-700 transition" data-i18n="btn_rot_reset">Remettre au départ</button>
+              </div>
+              <span class="text-[11px] font-medium text-slate-800/80 bg-white/75 px-2.5 py-1 rounded-lg border border-white/80" data-i18n="court_start_note">
+                Les positions configurées sont toujours celles du DÉPART (Rotation 0).
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT SIDEBAR: VERTICAL BENCH PLAYERS 1 -> 6 (EXACT IN-GAME COLUMN) -->
+        <div class="lg:col-span-2 bg-[#16212e]/90 border-t lg:border-t-0 lg:border-l border-white/15 p-3 flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between text-white pb-1 border-b border-white/15">
+            <span data-i18n="lbl_bench_title" class="text-xs font-bold tracking-tight">Bench Players</span>
+            <span class="font-mono text-[10px] text-slate-400">1 → 6</span>
+          </div>
+          <div id="benchColumn" class="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-1 gap-2 flex-1 items-center"></div>
+          <p data-i18n="bench_drag_hint" class="text-[10px] text-slate-400 text-center leading-snug pt-1 border-t border-white/10">
+            Glissez ou cliquez un joueur du banc vers un poste du terrain
+          </p>
+        </div>
+
+      </div>
+
+      <!-- BOTTOM BAR OF COURT FRAME (CREAM BAR LIKE IN-GAME BOTTOM TOOLBAR) -->
+      <div class="bg-[#faf6ee] border-t border-[#e4d8c0] px-4 py-3">
+        <!-- Context 1: Role Selector Bar -->
+        <div id="bottomRoleBar" class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span data-i18n="lbl_pick_role" class="text-xs font-bold text-slate-700 mr-1">Rôle à placer :</span>
+            <div id="rolePalette" class="flex flex-wrap items-center gap-1.5"></div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btnGoToSubs" type="button" data-i18n="btn_go_subs" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white transition">Configurer les changements →</button>
+          </div>
+        </div>
+
+        <!-- Context 2: Substitution Wave Bar -->
+        <div id="bottomSubBar" class="hidden space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-1.5" id="subWaveTabs"></div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label for="inpActiveSubTurn" class="text-xs font-bold text-slate-700 flex items-center gap-1">
+                <span data-i18n="lbl_sub_turn">Tour :</span>
+                <button type="button" class="help-tip" data-tip="tip_sub_turn">?</button>
+              </label>
+              <input id="inpActiveSubTurn" type="number" min="0" max="20" value="1" class="w-14 rounded-lg bg-white border border-slate-300 px-2 py-1 text-center font-mono text-xs font-bold text-slate-900" />
+              <span id="activeSubRouteBadge" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 font-mono text-[11px] font-semibold text-slate-700"></span>
+              <button id="btnClearActiveWave" type="button" data-i18n="btn_clear_wave" class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 border border-slate-300 hover:border-rose-300 text-xs font-semibold text-slate-600 hover:text-rose-700 transition">Vider</button>
+            </div>
+          </div>
+
+          <!-- Active Wave Swap Chips -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#e8dec8]">
+            <div id="activeWaveChips" class="flex flex-wrap items-center gap-1.5 text-xs"></div>
+            <span id="subStepInstruction" class="text-xs font-semibold text-[#c2410c]"></span>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===================================================================
+         LOWER WORKSPACE: CLEAN SETTINGS (LEFT 7) + LIVE SUMMARY & EXPORT (RIGHT 5)
+    ==================================================================== -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- LEFT: 3 CLEAN TABS FOR STRATEGY / FILTERS / ADVANCED -->
+      <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <!-- Tab Headers -->
+        <div class="px-4 pt-3 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1" role="tablist">
+            <button type="button" data-settings-tab="strategy" data-i18n="tab_strategy" class="settings-tab px-3.5 py-2 text-xs sm:text-sm font-bold border-b-2 transition">Stratégie &amp; Effets</button>
+            <button type="button" data-settings-tab="filters" data-i18n="tab_filters" class="settings-tab px-3.5 py-2 text-xs sm:text-sm font-bold border-b-2 transition">Filtres d'abandon</button>
+            <button type="button" data-settings-tab="advanced" data-i18n="tab_advanced" class="settings-tab px-3.5 py-2 text-xs sm:text-sm font-bold border-b-2 transition">PC &amp; Avancé</button>
+          </div>
+          <!-- Drag & Drop Quick Import Trigger -->
+          <div id="quickDropZone" class="mb-2 px-2.5 py-1 rounded-lg border border-dashed border-slate-300 bg-white text-[11px] text-slate-500 flex items-center gap-2 transition">
+            <span data-i18n="drop_mini">Glissez un .txt ici</span>
+            <button id="btnQuickImportFile" type="button" data-i18n="btn_browse_file" class="font-bold text-[#0e7490] hover:underline">Parcourir</button>
+            <input id="hiddenFileInput" type="file" accept=".txt,.cfg,.py" class="hidden" />
+          </div>
+        </div>
+
+        <!-- TAB 1: STRATEGY & EFFECTS -->
+        <div id="panel_strategy" class="p-4 sm:p-5 space-y-5">
+          <!-- Opening & Tanaka -->
+          <div class="space-y-3">
+            <h3 data-i18n="h_opening" class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Ouverture &amp; Chasse Tanaka</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-start justify-between gap-3 cursor-pointer hover:border-slate-300 transition">
+                <div>
+                  <div class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                    <span data-i18n="lbl_concede">Concéder le 1er point (0–1)</span>
+                    <button type="button" class="help-tip" data-tip="tip_concede">?</button>
+                  </div>
+                  <p data-i18n="desc_concede" class="text-[11px] text-slate-500 mt-0.5">Force la rotation au départ et débloque le Tour 0.</p>
+                </div>
+                <input id="chkConcedeFirst" type="checkbox" class="mt-0.5 w-4 h-4 accent-[#ea6a1f] shrink-0" />
+              </label>
+
+              <label id="wrapTanakaSecond" class="rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-start justify-between gap-3 cursor-pointer hover:border-slate-300 transition">
+                <div>
+                  <div class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                    <span data-i18n="lbl_tanaka_2nd">Tanaka sur le 2e point</span>
+                    <button type="button" class="help-tip" data-tip="tip_tanaka_2nd">?</button>
+                  </div>
+                  <p data-i18n="desc_tanaka_2nd" class="text-[11px] text-slate-500 mt-0.5">Gagne le 1er point normalement, puis Tanaka joue le 2e.</p>
+                </div>
+                <input id="chkTanakaSecond" type="checkbox" class="mt-0.5 w-4 h-4 accent-[#ea6a1f] shrink-0" />
+              </label>
+            </div>
+
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <label for="inpTanakaRally" class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                  <span data-i18n="lbl_tanaka_rank">Rang de spike Tanaka</span>
+                  <button type="button" class="help-tip" data-tip="tip_tanaka_rank">?</button>
+                </label>
+                <div class="flex items-center gap-1">
+                  <button type="button" id="btnTanakaDec" class="w-7 h-7 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 font-bold text-slate-700">−</button>
+                  <input id="inpTanakaRally" type="number" min="1" max="10" value="2" class="w-12 h-7 rounded-lg bg-white border border-slate-300 text-center font-mono text-xs font-bold text-slate-900" />
+                  <button type="button" id="btnTanakaInc" class="w-7 h-7 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 font-bold text-slate-700">+</button>
+                </div>
+              </div>
+
+              <label id="wrapTanakaOnCue" class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                <input id="chkTanakaOnCue" type="checkbox" class="w-4 h-4 accent-[#ea6a1f]" />
+                <span data-i18n="lbl_tanaka_cue">Reprise manuelle sur signal (CC)</span>
+                <button type="button" class="help-tip" data-tip="tip_tanaka_cue">?</button>
+              </label>
+            </div>
+
+            <!-- IT-only compact strip -->
+            <div id="itExtraOptions" class="hidden rounded-xl bg-slate-50 border border-slate-200 p-3 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-slate-700">
+              <label class="inline-flex items-center gap-2 cursor-pointer">
+                <input id="chkSkipServErr" type="checkbox" class="w-4 h-4 accent-[#0e7490]" />
+                <span data-i18n="lbl_skip_serv_err">Ignorer faute de service (IT)</span>
+              </label>
+              <label class="inline-flex items-center gap-2 cursor-pointer">
+                <input id="chkClickMoral" type="checkbox" class="w-4 h-4 accent-[#0e7490]" />
+                <span data-i18n="lbl_click_moral">Clic auto Moral Boost (IT)</span>
+              </label>
+              <label class="inline-flex items-center gap-2 cursor-pointer">
+                <input id="chkDeadRallyOnce" type="checkbox" class="w-4 h-4 accent-[#0e7490]" />
+                <span data-i18n="lbl_dead_rally">Ace / Bloc = 1 problème max</span>
+              </label>
+            </div>
+          </div>
+
+          <hr class="border-slate-200" />
+
+          <!-- Effect Checks & Special Windows -->
+          <div class="space-y-3">
+            <h3 data-i18n="h_effects" class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Vérifications d'effets &amp; Futakuchi</h3>
+
+            <!-- Ukai -->
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-3">
+              <label class="flex items-center gap-2.5 cursor-pointer">
+                <input id="chkUkai" type="checkbox" class="w-4 h-4 accent-[#ea6a1f]" />
+                <div>
+                  <div class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                    <span data-i18n="lbl_ukai">Vérifier Coach Ukai</span>
+                    <button type="button" class="help-tip" data-tip="tip_ukai">?</button>
+                  </div>
+                  <p data-i18n="desc_ukai" class="text-[11px] text-slate-500">Contrôle le buff de CD sur Korai après le 1er service.</p>
+                </div>
+              </label>
+              <select id="selUkaiMissing" class="rounded-lg bg-white border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-700">
+                <option value="reset" data-i18n="opt_ukai_reset">Si absent : Reset</option>
+                <option value="continuer" data-i18n="opt_ukai_cont">Si absent : Continuer</option>
+              </select>
+            </div>
+
+            <!-- Kogane -->
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2.5">
+              <label class="flex items-center gap-2.5 cursor-pointer">
+                <input id="chkKogane" type="checkbox" class="w-4 h-4 accent-[#ea6a1f]" />
+                <div>
+                  <div class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                    <span data-i18n="lbl_kogane">Vérifier Koganegawa 10 stacks</span>
+                    <button type="button" class="help-tip" data-tip="tip_kogane">?</button>
+                  </div>
+                  <p data-i18n="desc_kogane" class="text-[11px] text-slate-500">Reset si absent au tour voulu, ou déclenche une vague de changement dès détection.</p>
+                </div>
+              </label>
+              <div id="koganeSubPanel" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-slate-200">
+                <div>
+                  <label for="inpKoganeTurn" class="block text-[11px] font-semibold text-slate-600 mb-1" data-i18n="lbl_kogane_turn">Tour de contrôle</label>
+                  <input id="inpKoganeTurn" type="number" min="0" max="15" value="2" class="w-full rounded-lg bg-white border border-slate-300 px-2.5 py-1.5 font-mono text-xs text-slate-900" />
+                </div>
+                <div>
+                  <label for="selKoganeUnlocks" class="block text-[11px] font-semibold text-slate-600 mb-1" data-i18n="lbl_kogane_mode">Action quand détecté</label>
+                  <select id="selKoganeUnlocks" class="w-full rounded-lg bg-white border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-800">
+                    <option value="0" data-i18n="kogane_opt_0">Reset si absent au tour</option>
+                    <option value="1" data-i18n="kogane_opt_1">Débloquer Vague 1</option>
+                    <option value="2" data-i18n="kogane_opt_2">Débloquer Vague 2</option>
+                    <option value="3" data-i18n="kogane_opt_3">Débloquer Vague 3</option>
+                    <option value="4" data-i18n="kogane_opt_4">Débloquer Vague 4</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Aone & Futakuchi -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+                <label class="flex items-center gap-2.5 cursor-pointer">
+                  <input id="chkAone" type="checkbox" class="w-4 h-4 accent-[#ea6a1f]" />
+                  <div>
+                    <div class="text-xs font-bold text-slate-900" data-i18n="lbl_aone">Vérifier effet Aone</div>
+                    <p data-i18n="desc_aone" class="text-[11px] text-slate-500">Reset si 3 stacks absents.</p>
+                  </div>
+                </label>
+                <div id="aoneSubPanel" class="hidden pt-2 border-t border-slate-200">
+                  <label for="inpAoneTurn" class="block text-[11px] font-semibold text-slate-600 mb-1" data-i18n="lbl_aone_turn">Tour de contrôle</label>
+                  <input id="inpAoneTurn" type="number" min="0" max="15" value="2" class="w-full rounded-lg bg-white border border-slate-300 px-2.5 py-1.5 font-mono text-xs text-slate-900" />
+                </div>
+              </div>
+
+              <div id="wrapFutakuchiCard" class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+                <label class="flex items-center gap-2.5 cursor-pointer">
+                  <input id="chkFutakuchi" type="checkbox" class="w-4 h-4 accent-[#ea6a1f]" />
+                  <div>
+                    <div class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                      <span data-i18n="lbl_futakuchi">Fenêtre Futakuchi (CC)</span>
+                      <button type="button" class="help-tip" data-tip="tip_futakuchi">?</button>
+                    </div>
+                    <p data-i18n="desc_futakuchi" class="text-[11px] text-slate-500">Contre + spike manuel sur 1 tour.</p>
+                  </div>
+                </label>
+                <div id="futakuchiSubPanel" class="hidden pt-2 border-t border-slate-200 space-y-2">
+                  <div>
+                    <label for="inpFutakuchiTurn" class="block text-[11px] font-semibold text-slate-600 mb-1" data-i18n="lbl_futakuchi_turn">Tour cible</label>
+                    <input id="inpFutakuchiTurn" type="number" min="0" max="15" value="1" class="w-full rounded-lg bg-white border border-slate-300 px-2.5 py-1.5 font-mono text-xs text-slate-900" />
+                  </div>
+                  <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                    <input id="chkAoneBlock" type="checkbox" class="w-4 h-4 accent-[#0e7490]" />
+                    <span data-i18n="lbl_aone_block">Aone fait le 1er contre</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: BAD RUN FILTERS -->
+        <div id="panel_filters" class="hidden p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 data-i18n="h_filters" class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Conditions d'abandon automatique</h3>
+            <span id="keepRatePill" class="px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-300 font-mono text-[11px] font-semibold text-slate-700"></span>
+          </div>
+
+          <!-- Filter 1: Issues -->
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-3">
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <input id="chkIssueReset" type="checkbox" class="w-4 h-4 accent-[#ea6a1f]" />
+              <div>
+                <div class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                  <span data-i18n="lbl_issue_filter">Filtre de spikes ratés</span>
+                  <button type="button" class="help-tip" data-tip="tip_issues">?</button>
+                </div>
+                <p data-i18n="desc_issue_filter" class="text-[11px] text-slate-500">Relance la run si trop de spikes de Korai manquent sur les points.</p>
+              </div>
+            </label>
+            <div id="issueSubPanel" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-200">
+              <div>
+                <label for="inpIssueLimit" class="block text-[11px] font-semibold text-slate-600 mb-1" data-i18n="lbl_issue_limit">Limite de problèmes (0 = off)</label>
+                <input id="inpIssueLimit" type="number" min="0" max="50" value="8" class="w-full rounded-lg bg-white border border-slate-300 px-2.5 py-1.5 font-mono text-xs text-slate-900" />
+              </div>
+              <div>
+                <label for="inpNoAbandonContre" class="block text-[11px] font-semibold text-slate-600 mb-1" data-i18n="lbl_no_abandon_contre">Ne plus reset dès le score</label>
+                <input id="inpNoAbandonContre" type="number" min="0" max="50" value="10" class="w-full rounded-lg bg-white border border-slate-300 px-2.5 py-1.5 font-mono text-xs text-slate-900" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Filter 2: Non-Korai Points -->
+          <div id="wrapNoKoraiCard" class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-3">
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <input id="chkNoKoraiReset" type="checkbox" class="w-4 h-4 accent-[#ea6a1f]" />
+              <div>
+                <div class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                  <span data-i18n="lbl_nokorai_filter">Filtre points hors Korai (CC)</span>
+                  <button type="button" class="help-tip" data-tip="tip_nokorai">?</button>
+                </div>
+                <p data-i18n="desc_nokorai_filter" class="text-[11px] text-slate-500">Vérifie la bannière « Spike Kill — KORAI HOSHIUMI » à chaque point.</p>
+              </div>
+            </label>
+            <div id="noKoraiSubPanel" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-200">
+              <div>
+                <label for="inpNoKoraiLimit" class="block text-[11px] font-semibold text-slate-600 mb-1" data-i18n="lbl_nokorai_limit">Points volés max</label>
+                <input id="inpNoKoraiLimit" type="number" min="0" max="20" value="3" class="w-full rounded-lg bg-white border border-slate-300 px-2.5 py-1.5 font-mono text-xs text-slate-900" />
+              </div>
+              <div>
+                <label for="inpNoAbandonKorai" class="block text-[11px] font-semibold text-slate-600 mb-1" data-i18n="lbl_no_abandon_korai">Ne plus reset dès le score</label>
+                <input id="inpNoAbandonKorai" type="number" min="0" max="50" value="10" class="w-full rounded-lg bg-white border border-slate-300 px-2.5 py-1.5 font-mono text-xs text-slate-900" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Filter 3: Concessions & Relaunch -->
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="inpOppLimit" class="block text-[11px] font-semibold text-slate-600 mb-1" data-i18n="lbl_opp_limit">Max points concédés</label>
+              <input id="inpOppLimit" type="number" min="0" max="10" value="2" class="w-full rounded-lg bg-white border border-slate-300 px-2.5 py-1.5 font-mono text-xs text-slate-900" />
+            </div>
+            <div>
+              <label for="inpNoAbandonConcede" class="block text-[11px] font-semibold text-slate-600 mb-1" data-i18n="lbl_no_abandon_concede">Garder 1er concédé dès</label>
+              <input id="inpNoAbandonConcede" type="number" min="0" max="50" value="10" class="w-full rounded-lg bg-white border border-slate-300 px-2.5 py-1.5 font-mono text-xs text-slate-900" />
+            </div>
+            <div>
+              <label for="inpRelaunchEvery" class="block text-[11px] font-semibold text-slate-600 mb-1" data-i18n="lbl_relaunch_every">Quitter tous les N resets</label>
+              <input id="inpRelaunchEvery" type="number" min="0" max="100" value="10" class="w-full rounded-lg bg-white border border-slate-300 px-2.5 py-1.5 font-mono text-xs text-slate-900" />
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: PC INSTALL & ADVANCED -->
+        <div id="panel_advanced" class="hidden p-4 sm:p-5 space-y-4">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h3 data-i18n="adv_install_title" class="text-xs font-extrabold uppercase tracking-wider text-slate-500">LDPlayer &amp; Sortie du script</h3>
+              <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer">
+                <input id="chkIncludeInstall" type="checkbox" class="w-3.5 h-3.5 accent-[#ea6a1f]" />
+                <span data-i18n="adv_include_install">Inclure ces clés dans le .txt</span>
+              </label>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div class="sm:col-span-2">
+                <label class="block text-[10px] font-mono uppercase text-slate-500 mb-1">ADB_FOLDER</label>
+                <input id="inpAdbFolder" type="text" value="C:\LDPlayer\LDPlayer14" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-2.5 py-1.5 font-mono text-xs text-slate-900" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-mono uppercase text-slate-500 mb-1">ADB_SERIAL</label>
+                <input id="inpAdbSerial" type="text" value="emulator-5554" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-2.5 py-1.5 font-mono text-xs text-slate-900" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-mono uppercase text-slate-500 mb-1">WINDOW_TITLE</label>
+                <input id="inpWindowTitle" type="text" value="LDPlayer" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-2.5 py-1.5 font-mono text-xs text-slate-900" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-mono uppercase text-slate-500 mb-1">LANG (Terminal)</label>
+                <select id="selScriptLang" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-2.5 py-1.5 font-mono text-xs text-slate-900">
+                  <option value="en">en (English)</option>
+                  <option value="fr">fr (Français)</option>
+                </select>
+              </div>
+              <label class="flex items-center gap-2 pt-4 text-xs font-mono text-slate-700 cursor-pointer">
+                <input id="chkShowTimestamps" type="checkbox" class="w-4 h-4 accent-[#ea6a1f]" />
+                <span>SHOW_TIMESTAMPS</span>
+              </label>
+            </div>
+          </div>
+
+          <hr class="border-slate-200" />
+
+          <div class="space-y-2.5">
+            <h3 data-i18n="adv_timings_title" class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Timings clés &amp; Sécurités</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div>
+                <label class="block text-[10px] font-mono text-slate-500 mb-1">AFTER_POINT_DELAY</label>
+                <input data-adv-num="AFTER_POINT_DELAY" type="number" step="0.1" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-2 py-1.5 font-mono text-xs text-slate-900" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-mono text-slate-500 mb-1">AFTER_TANAKA_SPIKE</label>
+                <input data-adv-num="AFTER_TANAKA_SPIKE" type="number" step="0.1" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-2 py-1.5 font-mono text-xs text-slate-900" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-mono text-slate-500 mb-1">PLAY_STEP</label>
+                <input data-adv-num="PLAY_STEP" type="number" step="0.01" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-2 py-1.5 font-mono text-xs text-slate-900" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-mono text-slate-500 mb-1">FREEZE_TIMEOUT</label>
+                <input data-adv-num="FREEZE_TIMEOUT" type="number" step="1" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-2 py-1.5 font-mono text-xs text-slate-900" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-mono text-slate-500 mb-1">BLOCK_FREEZE_TIMEOUT</label>
+                <input data-adv-num="BLOCK_FREEZE_TIMEOUT" type="number" step="1" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-2 py-1.5 font-mono text-xs text-slate-900" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-mono text-slate-500 mb-1">NO_MATCH_LIMIT</label>
+                <input data-adv-num="NO_MATCH_LIMIT" type="number" step="10" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-2 py-1.5 font-mono text-xs text-slate-900" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-mono text-slate-500 mb-1">STALL_TIMEOUT</label>
+                <input data-adv-num="STALL_TIMEOUT" type="number" step="10" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-2 py-1.5 font-mono text-xs text-slate-900" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-mono text-slate-500 mb-1">CONTEST_CLOSED_HOUR</label>
+                <input data-adv-num="CONTEST_CLOSED_HOUR" type="number" min="0" max="23" step="1" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-2 py-1.5 font-mono text-xs text-slate-900" />
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-x-5 gap-y-2 pt-1 text-xs font-mono text-slate-700">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input data-adv-bool="RESTART_ON_FREEZE" type="checkbox" class="w-3.5 h-3.5 accent-[#ea6a1f]" />
+                <span>RESTART_ON_FREEZE</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input data-adv-bool="RESTART_ON_STUCK_LOADING" type="checkbox" class="w-3.5 h-3.5 accent-[#ea6a1f]" />
+                <span>RESTART_ON_STUCK_LOADING</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input data-adv-bool="RESTART_ON_MATCH_ERROR" type="checkbox" class="w-3.5 h-3.5 accent-[#ea6a1f]" />
+                <span>RESTART_ON_MATCH_ERROR</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input data-adv-bool="NARROW_SPIKE_SEARCH" type="checkbox" class="w-3.5 h-3.5 accent-[#ea6a1f]" />
+                <span>NARROW_SPIKE_SEARCH</span>
+              </label>
+            </div>
+          </div>
+
+          <hr class="border-slate-200" />
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <h3 data-i18n="adv_extra_title" class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Clés supplémentaires (CONF_* / Overrides)</h3>
+              <span data-i18n="adv_extra_sub" class="text-[11px] text-slate-400">Conservées à l'import d'un .txt</span>
+            </div>
+            <textarea id="inpExtraLines" rows="3" placeholder="CONF_MODE = 0.72&#10;TANAKA_AFTER_BAD_ALLIE = 1.8" class="w-full rounded-xl bg-slate-50 border border-slate-300 p-2.5 font-mono text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#ea6a1f]"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: LIVE SUMMARY + .TXT PREVIEW -->
+      <aside class="lg:col-span-5 space-y-5">
+
+        <!-- Summary & Validation -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-200 bg-slate-50/70 flex items-center justify-between gap-2">
+            <h2 data-i18n="side_flow_lbl" class="text-sm font-extrabold text-slate-800">Déroulé de la run</h2>
+            <span id="validationStatusPill" class="px-2.5 py-0.5 rounded-full font-mono text-[11px] font-bold"></span>
+          </div>
+          <div class="p-4 space-y-3">
+            <div id="warningsBox" class="hidden space-y-1.5"></div>
+            <div id="timelineContainer" class="space-y-1.5 text-xs"></div>
+          </div>
+        </section>
+
+        <!-- .txt Output & Quick Actions -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <h2 data-i18n="txt_preview_title" class="text-sm font-extrabold text-slate-800">Fichier .txt</h2>
+              <span id="txtLineCount" class="font-mono text-[11px] text-slate-500">0 lines</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <div class="inline-flex rounded-lg bg-slate-200/80 p-0.5">
+                <button id="btnExportMinimal" type="button" data-i18n="exp_minimal" class="px-2 py-0.5 rounded text-[11px] font-bold transition">Minimal</button>
+                <button id="btnExportFull" type="button" data-i18n="exp_full" class="px-2 py-0.5 rounded text-[11px] font-bold transition">Complet</button>
+              </div>
+              <button id="btnCopyTxt" type="button" data-i18n="btn_copy_txt" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-white transition">Copier</button>
+              <button id="btnCopyShareLink" type="button" data-i18n="btn_share" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-[11px] font-bold text-slate-700 transition">Partager</button>
+            </div>
+          </div>
+
+          <div class="p-4 space-y-3">
+            <pre id="txtPreviewCode" class="rounded-xl bg-[#1b2532] text-slate-100 p-3.5 font-mono text-[11px] leading-relaxed overflow-x-auto max-h-[300px] overflow-y-auto select-all"></pre>
+
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div data-i18n="cmd_hint" class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Commande de lancement</div>
+                <code id="launchCmdPreview" class="text-xs font-mono font-semibold text-slate-800 truncate block">python Contest_stable.py ma_config</code>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button id="btnQuickSave" type="button" data-i18n="btn_quick_save" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-[11px] font-bold text-slate-700 transition">Sauvegarder</button>
+                <button id="btnCopyCmd" type="button" data-i18n="btn_copy_txt" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-[11px] font-semibold text-slate-700 transition">Copier</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </aside>
+    </div>
+  </main>
+
+  <!-- =====================================================================
+       MODAL: SAVED CONFIGS
+  ====================================================================== -->
+  <div id="savedModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="w-full max-w-xl max-h-[85vh] rounded-2xl bg-white border border-slate-200 shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-3">
+        <div>
+          <h2 data-i18n="saved_title" class="text-base font-extrabold text-slate-900">Mes Configs sauvegardées</h2>
+          <p data-i18n="saved_sub" class="text-xs text-slate-500">Enregistrées localement dans votre navigateur.</p>
+        </div>
+        <button id="btnCloseSaved" type="button" class="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <div class="p-4 border-b border-slate-200">
+        <form id="saveConfigForm" class="flex flex-col sm:flex-row gap-2">
+          <input id="saveConfigNameInput" type="text" required maxlength="48" placeholder="CC_Recep_No_Aone" class="flex-1 rounded-xl bg-slate-50 border border-slate-300 px-3 py-2 font-mono text-xs text-slate-900 focus:outline-none focus:border-[#ea6a1f]" />
+          <button type="submit" data-i18n="saved_btn_save" class="px-4 py-2 rounded-xl bg-[#ea6a1f] hover:bg-[#f97316] text-xs font-extrabold text-white shrink-0 transition">Sauvegarder</button>
+        </form>
+      </div>
+
+      <div id="savedConfigsList" class="p-4 overflow-y-auto space-y-2 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: IMPORT .TXT / SHARE LINK
+  ====================================================================== -->
+  <div id="importModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="w-full max-w-xl rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-3">
+        <div>
+          <h2 data-i18n="imp_title" class="text-base font-extrabold text-slate-900">Importer une config (.txt ou lien)</h2>
+          <p data-i18n="imp_sub" class="text-xs text-slate-500">Charge n'importe quel fichier config/*.txt de Contest_stable.py.</p>
+        </div>
+        <button id="btnCloseImport" type="button" class="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div id="modalDropZone" class="rounded-xl border-2 border-dashed border-slate-300 hover:border-[#0e7490] bg-slate-50 p-4 text-center cursor-pointer transition">
+          <div class="text-xs font-bold text-slate-800" data-i18n="imp_drop_lbl">Glissez votre fichier .txt ici, ou cliquez pour le parcourir</div>
+          <div class="text-[11px] text-slate-500 mt-0.5" data-i18n="imp_drop_sub">Ex. CC_Recep_No_Aone.txt</div>
+          <input id="modalFileInput" type="file" accept=".txt,.cfg,.py" class="hidden" />
+        </div>
+
+        <div>
+          <label for="importTextArea" class="block text-xs font-bold text-slate-700 mb-1.5" data-i18n="imp_paste_lbl">Ou collez directement le texte / lien (#cfg=...) :</label>
+          <textarea id="importTextArea" rows="7" placeholder="GAME_MODE = 'cc'&#10;SUBS_1 = [(4, 6), (6, 4)]&#10;SUBS_1_TURN = 1" class="w-full rounded-xl bg-slate-50 border border-slate-300 p-3 font-mono text-xs text-slate-900 focus:outline-none focus:border-[#ea6a1f]"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2">
+          <button id="btnCancelImport" type="button" data-i18n="common_cancel" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">Annuler</button>
+          <button id="btnConfirmImport" type="button" data-i18n="imp_btn_apply" class="px-4 py-2 rounded-xl bg-[#ea6a1f] hover:bg-[#f97316] text-xs font-extrabold text-white">Charger</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING TOOLTIP & TOASTS -->
+  <div id="globalHelpTooltip" role="tooltip" class="hidden fixed z-[70] max-w-xs rounded-xl bg-[#1b2532] border border-slate-600 px-3 py-2 text-[11px] text-slate-100 leading-relaxed shadow-xl pointer-events-none"></div>
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- =====================================================================
+       APPLICATION LOGIC
+  ====================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_SAVED_KEY = 'hfh_bot_saved_configs_v1';
+      const STORAGE_LANG_KEY = 'hfh_bot_ui_lang_v1';
+      const STORAGE_DRAFT_KEY = 'hfh_bot_draft_v1';
+
+      const SCRIPT_DEFAULTS = {
+        ADB_FOLDER: 'C:\\LDPlayer\\LDPlayer14',
+        WINDOW_TITLE: 'LDPlayer',
+        ADB_SERIAL: 'emulator-5554',
+        LANG: 'en',
+        SHOW_TIMESTAMPS: true,
+
+        GAME_MODE: 'cc',
+        CONCEDE_FIRST_POINT: false,
+        TANAKA_ON_SECOND_POINT: false,
+        TANAKA_TAKES_RALLY: 2,
+        TANAKA_ON_CUE: true,
+        SKIP_ON_SERVICE_ERROR: true,
+        AFTER_TANAKA_SPIKE: 0.5,
+
+        FUTAKUCHI: false,
+        FUTAKUCHI_TURN: 1,
+        AONE_BLOCK: false,
+
+        CHECK_UKAI: true,
+        UKAI_MISSING: 'reset',
+        AONE: false,
+        AONE_TURN: 2,
+        KOGANE: true,
+        KOGANE_TURN: 2,
+        KOGANE_UNLOCKS_SUB: 0,
+
+        SPIKER_SLOT: 1,
+        TANAKA_SLOT: 4,
+        BLOCKER_SLOT: 3,
+        FUTAKUCHI_SLOT: 6,
+        AONE_SLOT: 5,
+
+        SUBS_1: [[4, 6], [6, 4]],
+        SUBS_1_TURN: 1,
+        SUBS_2: [[5, 4]],
+        SUBS_2_TURN: 2,
+        SUBS_3: [[3, 6]],
+        SUBS_3_TURN: 3,
+        SUBS_4: [],
+        SUBS_4_TURN: 4,
+
+        ENABLE_ISSUE_RESET: true,
+        ISSUE_LIMIT: 8,
+        NO_ABANDON_SCORE_CONTRE: 10,
+        ENABLE_NO_KORAI_RESET: false,
+        NO_KORAI_LIMIT: 3,
+        NO_ABANDON_SCORE_KORAI: 10,
+        OPPONENT_POINTS_LIMIT: 2,
+        NO_ABANDON_SCORE_CONCEDE: 10,
+        RELAUNCH_EVERY_N_RESETS: 10,
+
+        CLICK_MORAL_BOOST: true,
+        COUNT_DEAD_RALLY_ONCE: true,
+
+        AFTER_POINT_DELAY: 2.7,
+        PLAY_STEP: 0.02,
+        FREEZE_TIMEOUT: 45,
+        BLOCK_FREEZE_TIMEOUT: 20,
+        NO_MATCH_LIMIT: 300,
+        STALL_TIMEOUT: 360,
+        CONTEST_CLOSED_HOUR: 8,
+        RESTART_ON_FREEZE: true,
+        RESTART_ON_STUCK_LOADING: true,
+        RESTART_ON_MATCH_ERROR: true,
+        NARROW_SPIKE_SEARCH: true,
+      };
+
+      const INSTALL_KEYS = ['ADB_FOLDER', 'WINDOW_TITLE', 'ADB_SERIAL', 'LANG', 'SHOW_TIMESTAMPS'];
+
+      const KEEP_RATE_TABLE = {
+        4: { 8: 26, 6: 61, 4: 97 },
+        5: { 8: 47, 6: 82, 4: 100 },
+        6: { 8: 68, 6: 94, 4: 100 },
+        8: { 8: 94, 6: 100, 4: 100 },
+      };
+
+      const I18N = {
+        fr: {
+          bridge_offline: 'PC : Hors ligne',
+          bridge_online: 'PC : Connecté',
+          btn_import: 'Importer .txt',
+          btn_saved: 'Mes Configs',
+          btn_download: 'Télécharger .txt',
+          court_mode_roles: '1. Rôles sur le terrain',
+          court_mode_subs: '2. Changements (Banc)',
+          btn_reset: 'Réinitialiser',
+          btn_rotation: 'Rotation',
+          btn_rot_reset: 'Remettre au départ',
+          court_start_note: 'Les positions configurées sont toujours celles du DÉPART (Rotation 0).',
+          lbl_bench_title: 'Bench Players',
+          bench_drag_hint: 'Glissez ou cliquez un joueur du banc vers un poste du terrain',
+          lbl_pick_role: 'Rôle à placer :',
+          btn_go_subs: 'Configurer les changements →',
+          lbl_sub_turn: 'Tour :',
+          btn_clear_wave: 'Vider',
+          tab_strategy: 'Stratégie & Effets',
+          tab_filters: 'Filtres d\'abandon',
+          tab_advanced: 'PC & Avancé',
+          drop_mini: 'Glissez un .txt ici',
+          btn_browse_file: 'Parcourir',
+          h_opening: 'Ouverture & Chasse Tanaka',
+          lbl_concede: 'Concéder le 1er point (0–1)',
+          desc_concede: 'Force la rotation au départ et débloque le Tour 0.',
+          lbl_tanaka_2nd: 'Tanaka sur le 2e point',
+          desc_tanaka_2nd: 'Gagne le 1er point normalement, puis Tanaka joue le 2e.',
+          lbl_tanaka_rank: 'Rang de spike Tanaka',
+          lbl_tanaka_cue: 'Reprise manuelle sur signal (CC)',
+          lbl_skip_serv_err: 'Ignorer faute de service (IT)',
+          lbl_click_moral: 'Clic auto Moral Boost (IT)',
+          lbl_dead_rally: 'Ace / Bloc = 1 problème max',
+          h_effects: 'Vérifications d\'effets & Futakuchi',
+          lbl_ukai: 'Vérifier Coach Ukai',
+          desc_ukai: 'Contrôle le buff de CD sur Korai après le 1er service.',
+          opt_ukai_reset: 'Si absent : Reset',
+          opt_ukai_cont: 'Si absent : Continuer',
+          lbl_kogane: 'Vérifier Koganegawa 10 stacks',
+          desc_kogane: 'Reset si absent au tour voulu, ou déclenche une vague de changement dès détection.',
+          lbl_kogane_turn: 'Tour de contrôle',
+          lbl_kogane_mode: 'Action quand détecté',
+          kogane_opt_0: 'Reset si absent au tour',
+          kogane_opt_1: 'Débloquer Vague 1',
+          kogane_opt_2: 'Débloquer Vague 2',
+          kogane_opt_3: 'Débloquer Vague 3',
+          kogane_opt_4: 'Débloquer Vague 4',
+          lbl_aone: 'Vérifier effet Aone',
+          desc_aone: 'Reset si 3 stacks absents.',
+          lbl_aone_turn: 'Tour de contrôle',
+          lbl_futakuchi: 'Fenêtre Futakuchi (CC)',
+          desc_futakuchi: 'Contre + spike manuel sur 1 tour.',
+          lbl_futakuchi_turn: 'Tour cible',
+          lbl_aone_block: 'Aone fait le 1er contre',
+          h_filters: 'Conditions d\'abandon automatique',
+          lbl_issue_filter: 'Filtre de spikes ratés',
+          desc_issue_filter: 'Relance la run si trop de spikes de Korai manquent sur les points.',
+          lbl_issue_limit: 'Limite de problèmes (0 = off)',
+          lbl_no_abandon_contre: 'Ne plus reset dès le score',
+          lbl_nokorai_filter: 'Filtre points hors Korai (CC)',
+          desc_nokorai_filter: 'Vérifie la bannière « Spike Kill — KORAI HOSHIUMI » à chaque point.',
+          lbl_nokorai_limit: 'Points volés max',
+          lbl_no_abandon_korai: 'Ne plus reset dès le score',
+          lbl_opp_limit: 'Max points concédés',
+          lbl_no_abandon_concede: 'Garder 1er concédé dès',
+          lbl_relaunch_every: 'Quitter tous les N resets',
+          adv_install_title: 'LDPlayer & Sortie du script',
+          adv_include_install: 'Inclure ces clés dans le .txt',
+          adv_timings_title: 'Timings clés & Sécurités',
+          adv_extra_title: 'Clés supplémentaires (CONF_* / Overrides)',
+          adv_extra_sub: 'Conservées à l\'import d\'un .txt',
+          side_flow_lbl: 'Déroulé de la run',
+          txt_preview_title: 'Fichier .txt',
+          exp_minimal: 'Minimal',
+          exp_full: 'Complet',
+          btn_copy_txt: 'Copier',
+          btn_share: 'Partager',
+          cmd_hint: 'Commande de lancement',
+          btn_quick_save: 'Sauvegarder',
+          saved_title: 'Mes Configs sauvegardées',
+          saved_sub: 'Enregistrées localement dans votre navigateur.',
+          saved_btn_save: 'Sauvegarder',
+          imp_title: 'Importer une config (.txt ou lien)',
+          imp_sub: 'Charge n\'importe quel fichier config/*.txt de Contest_stable.py.',
+          imp_drop_lbl: 'Glissez votre fichier .txt ici, ou cliquez pour le parcourir',
+          imp_drop_sub: 'Ex. CC_Recep_No_Aone.txt',
+          imp_paste_lbl: 'Ou collez directement le texte / lien (#cfg=...) :',
+          common_cancel: 'Annuler',
+          imp_btn_apply: 'Charger',
+          tip_concede: 'Cède volontairement le 1er point (0-1) pour forcer la rotation avant le point de Tanaka.',
+          tip_tanaka_2nd: 'Gagne le 1er point normalement avec Korai, puis Tanaka prend le 2e point.',
+          tip_tanaka_rank: 'Rang du spike que Tanaka doit frapper (ex. 2 = Korai fait le 1er échange, Tanaka prend le 2e).',
+          tip_tanaka_cue: 'Reste en Auto 1.2x et passe en Manuel uniquement quand un contre ou une réception BAD annonce le spike.',
+          tip_sub_turn: 'Score à la FIN du point. Sans 1er point concédé : 1er point = Tour 1. Avec 1er point concédé : point concédé = Tour 0.',
+          tip_ukai: 'Vérifie la présence du buff Coach Ukai sur Korai après le 1er service.',
+          tip_kogane: 'Soit reset si absent au tour voulu, soit déclenche la vague choisie dès que l\'effet apparaît.',
+          tip_futakuchi: 'Passe en manuel sur le tour choisi pour faire le 1er contre (Futakuchi ou Aone) puis le spike de Futakuchi.',
+          tip_issues: 'En CC, un point normal = 2 spikes de Korai (1 en IT). Les spikes manquants s\'additionnent jusqu\'à la limite.',
+          tip_nokorai: 'Vérifie la bannière « Spike Kill — KORAI HOSHIUMI » à chaque point hors Tanaka et 1er service.',
+          hint_roles: 'Sélectionnez un rôle en bas puis cliquez sa carte sur le terrain.',
+          hint_subs: 'Glissez un joueur du banc (à droite) sur une carte du terrain, ou cliquez Banc → Terrain.',
+          step_pick_bench: 'Cliquez ou glissez un joueur du Banc (1–6)',
+          step_pick_court: 'Banc {b} prêt → cliquez le poste sortant (1–6 ou L)',
+          wave_lbl: 'Vague',
+          wave_empty: 'Aucun changement dans cette vague',
+          route_ouverture: 'Ouverture (après 1er service)',
+          route_point_adverse: 'Point adverse (1er signal)',
+          route_service: 'Au service (score {s})',
+          route_kogane: 'Débloqué par Kogane (dès T{t})',
+          role_spiker: 'Korai (Spiker)',
+          role_tanaka: 'Tanaka',
+          role_blocker: 'Kuroo (Bloc)',
+          role_futakuchi: 'Futakuchi',
+          role_aone: 'Aone (Bloc)',
+          val_ok: '✓ Prêt',
+          val_warn: '⚠ {n} alerte(s)',
+          saved_empty: 'Aucune config enregistrée. Saisissez un nom ci-dessus pour sauvegarder.',
+          btn_load: 'Charger',
+          btn_overwrite: 'Écraser',
+          btn_delete: 'Suppr.',
+          toast_saved: 'Config « {name} » sauvegardée !',
+          toast_loaded: 'Config « {name} » chargée.',
+          toast_copied_txt: 'Fichier .txt copié !',
+          toast_copied_cmd: 'Commande copiée !',
+          toast_copied_link: 'Lien de partage copié !',
+          toast_downloaded: '{name}.txt téléchargé !',
+          toast_imported: '{n} réglage(s) importé(s).',
+          toast_reset: 'Réglages réinitialisés.',
+          toast_bridge_fail: 'Bridge PC non détecté (127.0.0.1:8765). Normal avant l\'Étape 2.',
+        },
+        en: {
+          bridge_offline: 'PC: Offline',
+          bridge_online: 'PC: Connected',
+          btn_import: 'Import .txt',
+          btn_saved: 'Saved Configs',
+          btn_download: 'Download .txt',
+          court_mode_roles: '1. Court Roles',
+          court_mode_subs: '2. Substitutions (Bench)',
+          btn_reset: 'Reset',
+          btn_rotation: 'Rotation',
+          btn_rot_reset: 'Reset to Start',
+          court_start_note: 'Configured slots always represent STARTING positions (Rotation 0).',
+          lbl_bench_title: 'Bench Players',
+          bench_drag_hint: 'Drag or click a bench player onto a court card',
+          lbl_pick_role: 'Role to place:',
+          btn_go_subs: 'Edit Substitutions →',
+          lbl_sub_turn: 'Turn:',
+          btn_clear_wave: 'Clear',
+          tab_strategy: 'Strategy & Effects',
+          tab_filters: 'Reset Filters',
+          tab_advanced: 'PC & Advanced',
+          drop_mini: 'Drop a .txt here',
+          btn_browse_file: 'Browse',
+          h_opening: 'Opening & Tanaka Hunt',
+          lbl_concede: 'Concede 1st Point (0–1)',
+          desc_concede: 'Forces an early rotation and unlocks Turn 0.',
+          lbl_tanaka_2nd: 'Tanaka on 2nd Point',
+          desc_tanaka_2nd: 'Wins point 1 normally, then Tanaka takes point 2.',
+          lbl_tanaka_rank: 'Tanaka Rally Rank',
+          lbl_tanaka_cue: 'Manual Takeover On Cue (CC)',
+          lbl_skip_serv_err: 'Skip on Service Error (IT)',
+          lbl_click_moral: 'Auto-Click Morale Boost (IT)',
+          lbl_dead_rally: 'Ace / Block = 1 issue max',
+          h_effects: 'Effect Checks & Futakuchi',
+          lbl_ukai: 'Check Coach Ukai',
+          desc_ukai: 'Checks Korai\'s ult cooldown buff after the opening serve.',
+          opt_ukai_reset: 'If missing: Reset',
+          opt_ukai_cont: 'If missing: Continue',
+          lbl_kogane: 'Check Koganegawa 10 Stacks',
+          desc_kogane: 'Resets if missing at turn, or triggers a substitution wave as soon as seen.',
+          lbl_kogane_turn: 'Check Turn',
+          lbl_kogane_mode: 'Action when detected',
+          kogane_opt_0: 'Reset if missing at turn',
+          kogane_opt_1: 'Trigger Wave 1',
+          kogane_opt_2: 'Trigger Wave 2',
+          kogane_opt_3: 'Trigger Wave 3',
+          kogane_opt_4: 'Trigger Wave 4',
+          lbl_aone: 'Check Aone Effect',
+          desc_aone: 'Resets if 3 stacks are missing.',
+          lbl_aone_turn: 'Check Turn',
+          lbl_futakuchi: 'Futakuchi Window (CC)',
+          desc_futakuchi: 'Manual block + spike on target turn.',
+          lbl_futakuchi_turn: 'Target Turn',
+          lbl_aone_block: 'Aone makes 1st block',
+          h_filters: 'Auto-Reset Filters',
+          lbl_issue_filter: 'Missed-Spike Filter',
+          desc_issue_filter: 'Resets if cumulative missing Korai spikes reach the limit.',
+          lbl_issue_limit: 'Issue Limit (0 = off)',
+          lbl_no_abandon_contre: 'Protect run past score',
+          lbl_nokorai_filter: 'Non-Korai Point Filter (CC)',
+          desc_nokorai_filter: 'Checks the "Spike Kill — KORAI HOSHIUMI" banner each point.',
+          lbl_nokorai_limit: 'Max stolen points',
+          lbl_no_abandon_korai: 'Protect run past score',
+          lbl_opp_limit: 'Max conceded points',
+          lbl_no_abandon_concede: 'Keep 1st concede past score',
+          lbl_relaunch_every: 'Exit & relaunch every N resets',
+          adv_install_title: 'LDPlayer & Script Output',
+          adv_include_install: 'Include PC keys in .txt',
+          adv_timings_title: 'Key Timings & Watchdogs',
+          adv_extra_title: 'Extra Overrides (CONF_* / Custom)',
+          adv_extra_sub: 'Preserved when importing a .txt',
+          side_flow_lbl: 'Match Flow',
+          txt_preview_title: '.txt File',
+          exp_minimal: 'Minimal',
+          exp_full: 'Full',
+          btn_copy_txt: 'Copy',
+          btn_share: 'Share',
+          cmd_hint: 'Launch command',
+          btn_quick_save: 'Save',
+          saved_title: 'Saved Configs',
+          saved_sub: 'Stored locally in your browser.',
+          saved_btn_save: 'Save',
+          imp_title: 'Import Config (.txt or Link)',
+          imp_sub: 'Loads any Contest_stable.py config/*.txt file.',
+          imp_drop_lbl: 'Drop your .txt file here, or click to browse',
+          imp_drop_sub: 'e.g. CC_Recep_No_Aone.txt',
+          imp_paste_lbl: 'Or paste .txt text / share link (#cfg=...):',
+          common_cancel: 'Cancel',
+          imp_btn_apply: 'Load',
+          tip_concede: 'Intentionally concedes point 1 (0-1) to trigger a rotation before Tanaka\'s point.',
+          tip_tanaka_2nd: 'Wins point 1 normally with Korai, then Tanaka takes point 2.',
+          tip_tanaka_rank: 'The rally rank Tanaka must spike (e.g. 2 = Korai hits rally 1, Tanaka takes rally 2).',
+          tip_tanaka_cue: 'Stays in Auto 1.2x and only switches to Manual when a block or BAD reception announces the spike.',
+          tip_sub_turn: 'Score at the END of the point. Without Concede 1st Point: 1st point = Turn 1. With Concede 1st Point: conceded = Turn 0.',
+          tip_ukai: 'Checks Coach Ukai\'s buff on Korai after the opening serve.',
+          tip_kogane: 'Either resets if missing at KOGANE_TURN, or fires the selected substitution wave as soon as detected.',
+          tip_futakuchi: 'Switches to manual on the target turn so Futakuchi (or Aone) makes the 1st block then Futakuchi spikes.',
+          tip_issues: 'In CC a normal point expects 2 Korai spikes (1 in IT). Missing spikes accumulate until the limit.',
+          tip_nokorai: 'Checks the "Spike Kill — KORAI HOSHIUMI" banner on each point (excluding Tanaka and 1st serve).',
+          hint_roles: 'Pick a role at the bottom, then click its card on the court.',
+          hint_subs: 'Drag a bench player (right) onto a court card, or click Bench → Court.',
+          step_pick_bench: 'Click or drag a Bench player (1–6)',
+          step_pick_court: 'Bench {b} ready → click leaving court slot (1–6 or L)',
+          wave_lbl: 'Wave',
+          wave_empty: 'No swaps in this wave',
+          route_ouverture: 'Opening (after 1st serve)',
+          route_point_adverse: 'Opponent serve (1st cue)',
+          route_service: 'On our serve (score {s})',
+          route_kogane: 'Unlocked by Kogane (from T{t})',
+          role_spiker: 'Korai (Spiker)',
+          role_tanaka: 'Tanaka',
+          role_blocker: 'Kuroo (Blocker)',
+          role_futakuchi: 'Futakuchi',
+          role_aone: 'Aone (Block)',
+          val_ok: '✓ Ready',
+          val_warn: '⚠ {n} alert(s)',
+          saved_empty: 'No saved configs yet. Enter a name above to save.',
+          btn_load: 'Load',
+          btn_overwrite: 'Overwrite',
+          btn_delete: 'Del',
+          toast_saved: 'Config "{name}" saved!',
+          toast_loaded: 'Config "{name}" loaded.',
+          toast_copied_txt: '.txt copied to clipboard!',
+          toast_copied_cmd: 'Command copied!',
+          toast_copied_link: 'Share link copied!',
+          toast_downloaded: 'Downloaded {name}.txt!',
+          toast_imported: 'Imported {n} setting(s).',
+          toast_reset: 'Reset to defaults.',
+          toast_bridge_fail: 'PC Bridge not detected (127.0.0.1:8765). Expected before Step 2.',
+        },
+      };
+
+      // State
+      let activeLang = loadLang();
+      let cfg = clone(SCRIPT_DEFAULTS);
+      let configName = 'ma_config';
+      let includeInstallInTxt = false;
+      let exportMode = 'minimal';
+      let extraLinesText = '';
+      let savedConfigs = loadSavedConfigs();
+
+      // UI state
+      let activeSettingsTab = 'strategy'; // 'strategy' | 'filters' | 'advanced'
+      let courtMode = 'roles'; // 'roles' | 'subs'
+      let activeRoleKey = 'SPIKER_SLOT';
+      let activeWave = 1;
+      let pendingBench = null;
+      let previewRotations = 0;
+
+      function clone(o) { return JSON.parse(JSON.stringify(o)); }
+      function loadLang() {
+        try {
+          const s = localStorage.getItem(STORAGE_LANG_KEY);
+          if (s === 'fr' || s === 'en') return s;
+        } catch (e) {}
+        return (navigator.language || '').toLowerCase().startsWith('fr') ? 'fr' : 'en';
+      }
+      function t(key, vars) {
+        let str = (I18N[activeLang] && I18N[activeLang][key]) || I18N.en[key] || key;
+        if (vars) Object.entries(vars).forEach(([k, v]) => { str = str.replace(new RegExp(`\\{${k}\\}`, 'g'), String(v)); });
+        return str;
+      }
+      function loadSavedConfigs() {
+        try {
+          const raw = localStorage.getItem(STORAGE_SAVED_KEY);
+          return raw ? (JSON.parse(raw) || []) : [];
+        } catch (e) { return []; }
+      }
+      function persistSavedConfigs() {
+        try { localStorage.setItem(STORAGE_SAVED_KEY, JSON.stringify(savedConfigs)); } catch (e) {}
+      }
+      function persistDraft() {
+        try { localStorage.setItem(STORAGE_DRAFT_KEY, JSON.stringify({ configName, cfg, includeInstallInTxt, exportMode, extraLinesText })); } catch (e) {}
+      }
+      function loadDraft() {
+        try {
+          const raw = localStorage.getItem(STORAGE_DRAFT_KEY);
+          if (!raw) return false;
+          const d = JSON.parse(raw);
+          if (d && d.cfg) {
+            cfg = { ...clone(SCRIPT_DEFAULTS), ...d.cfg };
+            if (d.configName) configName = d.configName;
+            includeInstallInTxt = !!d.includeInstallInTxt;
+            if (d.exportMode === 'full' || d.exportMode === 'minimal') exportMode = d.exportMode;
+            extraLinesText = d.extraLinesText || '';
+            return true;
+          }
+        } catch (e) {}
+        return false;
+      }
+
+      function rotateSlot(startSlot, turns) {
+        if (startSlot < 1 || startSlot > 6) return startSlot;
+        return ((startSlot - 1 - (turns % 6) + 6) % 6) + 1;
+      }
+      function subRoute(turn) {
+        if (turn <= 0 || (turn === 1 && !cfg.CONCEDE_FIRST_POINT)) return 'ouverture';
+        if (turn === 1) return 'point_adverse';
+        return 'service';
+      }
+      function isIT() { return cfg.GAME_MODE === 'it' || cfg.GAME_MODE === 'it2'; }
+      function sanitizeFilename(name) {
+        return (name || 'ma_config').trim().replace(/\.txt$/i, '').replace(/[^a-zA-Z0-9_\-\.]/g, '_') || 'ma_config';
+      }
+
+      /* ===================================================================
+         .TXT GENERATOR & IMPORTER
+      =================================================================== */
+      function pyLiteral(key, val) {
+        if (typeof val === 'boolean') return val ? 'True' : 'False';
+        if (typeof val === 'number') return String(val);
+        if (typeof val === 'string') {
+          if (key === 'ADB_FOLDER' && val.includes('\\')) return `r"${val.replace(/"/g, '\\"')}"`;
+          return `'${val.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
+        }
+        if (Array.isArray(val)) return `[${val.map(p => `(${p[0]}, ${p[1]})`).join(', ')}]`;
+        return String(val);
+      }
+      function deepEq(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+
+      function generateTxt() {
+        const cleanName = sanitizeFilename(configName);
+        const lines = [
+          `# Haikyu!! Fly High — Contest_stable.py Config`,
+          `# Profile: ${cleanName} (${cfg.GAME_MODE.toUpperCase()})`,
+          ``,
+        ];
+
+        const sections = [
+          { title: 'GAME MODE & STRATEGY', keys: ['GAME_MODE', 'CONCEDE_FIRST_POINT', 'TANAKA_ON_SECOND_POINT', 'TANAKA_TAKES_RALLY', 'TANAKA_ON_CUE', 'SKIP_ON_SERVICE_ERROR', 'AFTER_TANAKA_SPIKE', 'CLICK_MORAL_BOOST', 'COUNT_DEAD_RALLY_ONCE'] },
+          { title: 'EFFECTS & FUTAKUCHI', keys: ['CHECK_UKAI', 'UKAI_MISSING', 'AONE', 'AONE_TURN', 'KOGANE', 'KOGANE_TURN', 'KOGANE_UNLOCKS_SUB', 'FUTAKUCHI', 'FUTAKUCHI_TURN', 'AONE_BLOCK'] },
+          { title: 'LINE-UP (STARTING SLOTS 1-6)', keys: ['SPIKER_SLOT', 'TANAKA_SLOT', 'BLOCKER_SLOT', 'FUTAKUCHI_SLOT', 'AONE_SLOT'] },
+          { title: 'SUBSTITUTIONS (bench, slot)', keys: ['SUBS_1', 'SUBS_1_TURN', 'SUBS_2', 'SUBS_2_TURN', 'SUBS_3', 'SUBS_3_TURN', 'SUBS_4', 'SUBS_4_TURN'] },
+          { title: 'FILTERS & RESETS', keys: ['ENABLE_ISSUE_RESET', 'ISSUE_LIMIT', 'NO_ABANDON_SCORE_CONTRE', 'ENABLE_NO_KORAI_RESET', 'NO_KORAI_LIMIT', 'NO_ABANDON_SCORE_KORAI', 'OPPONENT_POINTS_LIMIT', 'NO_ABANDON_SCORE_CONCEDE', 'RELAUNCH_EVERY_N_RESETS'] },
+          { title: 'TIMINGS & WATCHDOGS', keys: ['AFTER_POINT_DELAY', 'PLAY_STEP', 'FREEZE_TIMEOUT', 'BLOCK_FREEZE_TIMEOUT', 'NO_MATCH_LIMIT', 'STALL_TIMEOUT', 'CONTEST_CLOSED_HOUR', 'RESTART_ON_FREEZE', 'RESTART_ON_STUCK_LOADING', 'RESTART_ON_MATCH_ERROR', 'NARROW_SPIKE_SEARCH'] },
+        ];
+        if (includeInstallInTxt) sections.unshift({ title: 'PC INSTALL & OUTPUT', keys: INSTALL_KEYS });
+
+        const alwaysMinimal = new Set(['GAME_MODE', 'CONCEDE_FIRST_POINT', 'TANAKA_TAKES_RALLY', 'CHECK_UKAI', 'KOGANE', 'KOGANE_TURN', 'KOGANE_UNLOCKS_SUB', 'SPIKER_SLOT', 'TANAKA_SLOT', 'BLOCKER_SLOT', 'SUBS_1', 'SUBS_1_TURN', 'SUBS_2', 'SUBS_2_TURN', 'SUBS_3', 'SUBS_3_TURN', 'SUBS_4', 'SUBS_4_TURN']);
+        if (includeInstallInTxt) INSTALL_KEYS.forEach(k => alwaysMinimal.add(k));
+
+        sections.forEach(sec => {
+          const secLines = [];
+          sec.keys.forEach(k => {
+            const val = cfg[k], def = SCRIPT_DEFAULTS[k];
+            if (exportMode === 'full' || !deepEq(val, def) || alwaysMinimal.has(k)) {
+              if (exportMode === 'minimal' && /^SUBS_(\d)_TURN$/.test(k)) {
+                const w = k.match(/^SUBS_(\d)_TURN$/)[1];
+                if (cfg[`SUBS_${w}`].length === 0 && deepEq(val, def)) return;
+              }
+              if (exportMode === 'minimal' && /^SUBS_(\d)$/.test(k) && val.length === 0 && deepEq(val, def)) return;
+              secLines.push(`${k} = ${pyLiteral(k, val)}`);
+            }
+          });
+          if (secLines.length) {
+            lines.push(`# --- ${sec.title} ---`);
+            secLines.forEach(l => lines.push(l));
+            lines.push('');
+          }
+        });
+
+        const extras = extraLinesText.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#'));
+        if (extras.length) {
+          lines.push('# --- EXTRA OVERRIDES ---');
+          extras.forEach(l => lines.push(l));
+          lines.push('');
+        }
+        return lines.join('\n').trim() + '\n';
+      }
+
+      function stripInlineComment(raw) {
+        let inStr = null, esc = false;
+        for (let i = 0; i < raw.length; i++) {
+          const c = raw[i];
+          if (esc) { esc = false; continue; }
+          if (inStr) { if (c === '\\') { esc = true; continue; } if (c === inStr) inStr = null; }
+          else { if (c === '"' || c === "'") inStr = c; else if (c === '#') return raw.slice(0, i).trim(); }
+        }
+        return raw.trim();
+      }
+
+      function parsePyValue(rawStr) {
+        const s = stripInlineComment(rawStr);
+        if (s === 'True') return true;
+        if (s === 'False') return false;
+        if (/^-?\d+$/.test(s)) return parseInt(s, 10);
+        if (/^-?\d+\.\d+$/.test(s)) return parseFloat(s);
+        const rm = s.match(/^[rR](["'])(.*)\1$/);
+        if (rm) return rm[2];
+        const sm = s.match(/^(["'])(.*)\1$/);
+        if (sm) return sm[2].replace(/\\\\/g, '\\').replace(/\\'/g, "'").replace(/\\"/g, '"');
+        if (s.startsWith('[') && s.endsWith(']')) {
+          const inner = s.slice(1, -1).trim();
+          if (!inner) return [];
+          const pairs = [];
+          const re = /[\(\[]\s*(\d+)\s*,\s*(\d+)\s*[\)\]]/g;
+          let m;
+          while ((m = re.exec(inner)) !== null) pairs.push([parseInt(m[1], 10), parseInt(m[2], 10)]);
+          return pairs;
+        }
+        return { __raw: s };
+      }
+
+      function importFromText(rawText, suggestedName) {
+        const trimmed = (rawText || '').trim();
+        if (!trimmed) return 0;
+
+        const hashIdx = trimmed.indexOf('#cfg=');
+        if (hashIdx !== -1 || trimmed.startsWith('cfg=')) {
+          try {
+            let code = hashIdx !== -1 ? trimmed.slice(hashIdx + 5) : trimmed.slice(4);
+            code = code.split(/\s/)[0].replace(/-/g, '+').replace(/_/g, '/');
+            while (code.length % 4 !== 0) code += '=';
+            const bin = atob(code);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            const payload = JSON.parse(new TextDecoder().decode(bytes));
+            if (payload && payload.c) {
+              cfg = { ...clone(SCRIPT_DEFAULTS), ...payload.c };
+              if (payload.n) configName = sanitizeFilename(payload.n);
+              extraLinesText = payload.e || '';
+              includeInstallInTxt = !!payload.i;
+              syncInputsFromState(); renderAll();
+              return Object.keys(payload.c).length;
+            }
+          } catch (err) {
+            showToast('Invalid share link', 'error');
+            return 0;
+          }
+        }
+
+        const nextCfg = clone(SCRIPT_DEFAULTS);
+        const extras = [];
+        let applied = 0, sawInstall = false;
+        trimmed.split(/\r?\n/).forEach(line => {
+          const clean = line.trim();
+          if (!clean || clean.startsWith('#') || !clean.includes('=')) return;
+          const eqIdx = clean.indexOf('=');
+          const key = clean.slice(0, eqIdx).trim();
+          const valRaw = clean.slice(eqIdx + 1).trim();
+          if (!/^[A-Z][A-Z0-9_]*$/.test(key)) return;
+          if (Object.prototype.hasOwnProperty.call(SCRIPT_DEFAULTS, key)) {
+            const parsed = parsePyValue(valRaw);
+            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && parsed.__raw !== undefined) {
+              extras.push(`${key} = ${parsed.__raw}`);
+            } else {
+              nextCfg[key] = parsed; applied++;
+              if (INSTALL_KEYS.includes(key)) sawInstall = true;
+            }
+          } else {
+            extras.push(`${key} = ${stripInlineComment(valRaw)}`); applied++;
+          }
+        });
+        if (applied > 0) {
+          cfg = nextCfg;
+          extraLinesText = extras.join('\n');
+          if (sawInstall) includeInstallInTxt = true;
+          if (suggestedName) configName = sanitizeFilename(suggestedName);
+          syncInputsFromState(); renderAll();
+        }
+        return applied;
+      }
+
+      function encodeShareHash() {
+        const payload = { v: 1, n: sanitizeFilename(configName), c: cfg, e: extraLinesText, i: includeInstallInTxt };
+        const bytes = new TextEncoder().encode(JSON.stringify(payload));
+        let bin = '';
+        bytes.forEach(b => { bin += String.fromCharCode(b); });
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+
+      /* ===================================================================
+         VALIDATION & TIMELINE
+      =================================================================== */
+      function computeWarnings() {
+        const warns = [];
+        const it = isIT(), isFr = activeLang === 'fr';
+        const firstTurn = cfg.CONCEDE_FIRST_POINT ? 0 : 1;
+
+        if (cfg.CONCEDE_FIRST_POINT && cfg.TANAKA_ON_SECOND_POINT) {
+          warns.push(isFr ? 'Concéder 1er point et Tanaka 2e point se contredisent (Concéder l\'emporte).' : 'Concede 1st Point and Tanaka 2nd Point conflict (Concede wins).');
+        }
+        if (!it && !cfg.CHECK_UKAI) {
+          warns.push(isFr ? 'Coach Ukai désactivé en CC : vérifiez que votre compo fonctionne sans.' : 'Coach Ukai is OFF in CC: make sure your strategy works without it.');
+        }
+        if (cfg.FUTAKUCHI && it) {
+          warns.push(isFr ? 'Futakuchi est ignoré en Infinite Trial.' : 'Futakuchi is ignored in Infinite Trial.');
+        } else if (cfg.FUTAKUCHI && cfg.FUTAKUCHI_TURN < firstTurn) {
+          warns.push(isFr ? `FUTAKUCHI_TURN (${cfg.FUTAKUCHI_TURN}) < 1er tour (${firstTurn}).` : `FUTAKUCHI_TURN (${cfg.FUTAKUCHI_TURN}) < first turn (${firstTurn}).`);
+        }
+        if (cfg.KOGANE && cfg.KOGANE_UNLOCKS_SUB > 0 && (!cfg[`SUBS_${cfg.KOGANE_UNLOCKS_SUB}`].length)) {
+          warns.push(isFr ? `Kogane doit débloquer la Vague ${cfg.KOGANE_UNLOCKS_SUB}, mais elle est vide.` : `Kogane gates Wave ${cfg.KOGANE_UNLOCKS_SUB}, but it is empty.`);
+        }
+        const core = [['SPIKER_SLOT', t('role_spiker')], ['TANAKA_SLOT', t('role_tanaka')], ['BLOCKER_SLOT', t('role_blocker')]];
+        for (let i = 0; i < core.length; i++) {
+          for (let j = i + 1; j < core.length; j++) {
+            if (cfg[core[i][0]] === cfg[core[j][0]]) {
+              warns.push(isFr ? `${core[i][1]} et ${core[j][1]} sont sur le même poste (#${cfg[core[i][0]]}).` : `${core[i][1]} and ${core[j][1]} share slot #${cfg[core[i][0]]}.`);
+            }
+          }
+        }
+        const byRoute = {};
+        for (let w = 1; w <= 4; w++) {
+          if (!cfg[`SUBS_${w}`].length || (cfg.KOGANE && cfg.KOGANE_UNLOCKS_SUB === w)) continue;
+          const r = subRoute(cfg[`SUBS_${w}_TURN`]);
+          if (r !== 'service') (byRoute[r] = byRoute[r] || []).push(w);
+        }
+        Object.entries(byRoute).forEach(([r, ws]) => {
+          if (ws.length > 1) warns.push(isFr ? `Vagues ${ws.join(' & ')} tombent toutes sur « ${r} ».` : `Waves ${ws.join(' & ')} both fire on "${r}".`);
+        });
+        if (!cfg.CONCEDE_FIRST_POINT) {
+          for (let w = 1; w <= 4; w++) {
+            if (cfg[`SUBS_${w}`].length && cfg[`SUBS_${w}_TURN`] === 0 && !(cfg.KOGANE && cfg.KOGANE_UNLOCKS_SUB === w)) {
+              warns.push(isFr ? `Vague ${w} au Tour 0 sans 1er point concédé : utilisez le Tour 1.` : `Wave ${w} at Turn 0 without Concede 1st Point: use Turn 1.`);
+            }
+          }
+        }
+        return warns;
+      }
+
+      function computeTimelineSteps() {
+        const steps = [], it = isIT(), isFr = activeLang === 'fr';
+        const fmtP = arr => arr.map(p => `${isFr ? 'Banc' : 'B'}${p[0]} → ${p[1] === 7 ? 'L' : '#' + p[1]}`).join(', ');
+
+        steps.push({
+          tag: isFr ? 'Départ' : 'Start',
+          accent: true,
+          text: it
+            ? (isFr ? 'Passage en Manuel complet + 1er service manuel.' : 'Full Manual + 1st manual serve.')
+            : (cfg.CHECK_UKAI
+                ? (isFr ? `1er service → contrôle Coach Ukai (${cfg.UKAI_MISSING === 'reset' ? 'reset si absent' : 'continue si absent'}).` : `1st serve → Coach Ukai check (${cfg.UKAI_MISSING === 'reset' ? 'reset if missing' : 'continue'}).`)
+                : (isFr ? '1er service (sans contrôle Ukai).' : '1st serve (no Ukai check).'))
+        });
+
+        for (let w = 1; w <= 4; w++) {
+          if (!cfg[`SUBS_${w}`].length || (cfg.KOGANE && cfg.KOGANE_UNLOCKS_SUB === w)) continue;
+          if (subRoute(cfg[`SUBS_${w}_TURN`]) === 'ouverture') {
+            steps.push({ tag: `V${w}`, text: `${isFr ? 'Ouverture' : 'Opening'} : ${fmtP(cfg[`SUBS_${w}`])}` });
+          }
+        }
+        if (cfg.CONCEDE_FIRST_POINT) {
+          steps.push({ tag: '0–1', text: isFr ? '1er point concédé → rotation préparée.' : '1st point conceded → rotation queued.' });
+        } else if (cfg.TANAKA_ON_SECOND_POINT) {
+          steps.push({ tag: '1–0', text: isFr ? '1er point joué normalement par Korai.' : '1st point won normally by Korai.' });
+        }
+        for (let w = 1; w <= 4; w++) {
+          if (!cfg[`SUBS_${w}`].length || (cfg.KOGANE && cfg.KOGANE_UNLOCKS_SUB === w)) continue;
+          if (subRoute(cfg[`SUBS_${w}_TURN`]) === 'point_adverse') {
+            steps.push({ tag: `V${w}`, text: `${isFr ? '1er signal point adverse' : 'Opponent serve 1st cue'} : ${fmtP(cfg[`SUBS_${w}`])}` });
+          }
+        }
+
+        const tScore = (!cfg.CONCEDE_FIRST_POINT && cfg.TANAKA_ON_SECOND_POINT) ? 2 : 1;
+        steps.push({
+          tag: 'Tanaka',
+          accent: true,
+          text: isFr
+            ? `Point ${tScore} : Tanaka (#${cfg.TANAKA_SLOT}) frappe dès le rang ${cfg.TANAKA_TAKES_RALLY}${!it && cfg.TANAKA_ON_CUE ? ' (sur signal)' : ''}.`
+            : `Point ${tScore}: Tanaka (#${cfg.TANAKA_SLOT}) spikes from rank ${cfg.TANAKA_TAKES_RALLY}${!it && cfg.TANAKA_ON_CUE ? ' (on cue)' : ''}.`
+        });
+
+        if (cfg.FUTAKUCHI && !it) {
+          steps.push({
+            tag: `T${cfg.FUTAKUCHI_TURN}`,
+            text: isFr
+              ? `Fenêtre Futakuchi : contre ${cfg.AONE_BLOCK ? `Aone (#${cfg.AONE_SLOT})` : `Futakuchi (#${cfg.FUTAKUCHI_SLOT})`} → spike Futakuchi (#${cfg.FUTAKUCHI_SLOT}).`
+              : `Futakuchi window: ${cfg.AONE_BLOCK ? `Aone (#${cfg.AONE_SLOT})` : `Futakuchi (#${cfg.FUTAKUCHI_SLOT})`} block → Futakuchi spike.`
+          });
+        }
+
+        const later = [];
+        for (let w = 1; w <= 4; w++) {
+          if (!cfg[`SUBS_${w}`].length) continue;
+          if (cfg.KOGANE && cfg.KOGANE_UNLOCKS_SUB === w) {
+            later.push({ o: cfg.KOGANE_TURN, tag: `Kogane → V${w}`, text: isFr ? `Dès score ${cfg.KOGANE_TURN} : Kogane 10 stacks → ${fmtP(cfg[`SUBS_${w}`])}` : `From score ${cfg.KOGANE_TURN}: Kogane 10 stacks → ${fmtP(cfg[`SUBS_${w}`])}` });
+          } else if (subRoute(cfg[`SUBS_${w}_TURN`]) === 'service') {
+            const trn = cfg[`SUBS_${w}_TURN`];
+            later.push({ o: trn, tag: `V${w} · T${trn}`, text: `${isFr ? `Service score ${trn - 1}` : `Serve at score ${trn - 1}`} : ${fmtP(cfg[`SUBS_${w}`])}` });
+          }
+        }
+        if (cfg.KOGANE && cfg.KOGANE_UNLOCKS_SUB === 0) {
+          later.push({ o: cfg.KOGANE_TURN, tag: `Kogane T${cfg.KOGANE_TURN}`, text: isFr ? `Contrôle Kogane (reset si absent).` : `Check Kogane (reset if missing).` });
+        }
+        if (cfg.AONE) {
+          later.push({ o: cfg.AONE_TURN, tag: `Aone T${cfg.AONE_TURN}`, text: isFr ? `Contrôle Aone 3 stacks (reset si absent).` : `Check Aone 3 stacks (reset if missing).` });
+        }
+        later.sort((a, b) => a.o - b.o).forEach(e => steps.push(e));
+        return steps;
+      }
+
+      /* ===================================================================
+         COURT & BENCH RENDERING (IN-GAME REPLICA)
+      =================================================================== */
+      const ROLES_DEF = [
+        { key: 'SPIKER_SLOT', i18n: 'role_spiker', badge: 'bg-[#ea6a1f] text-white', pos: 'WS' },
+        { key: 'TANAKA_SLOT', i18n: 'role_tanaka', badge: 'bg-[#0f766e] text-white', pos: 'WS' },
+        { key: 'BLOCKER_SLOT', i18n: 'role_blocker', badge: 'bg-[#1e293b] text-white', pos: 'MB' },
+        { key: 'FUTAKUCHI_SLOT', i18n: 'role_futakuchi', badge: 'bg-[#475569] text-white', pos: 'WS', cond: () => cfg.FUTAKUCHI && !isIT() },
+        { key: 'AONE_SLOT', i18n: 'role_aone', badge: 'bg-[#0369a1] text-white', pos: 'MB', cond: () => cfg.FUTAKUCHI && cfg.AONE_BLOCK && !isIT() },
+      ];
+
+      function addSwapPair(benchSlot, courtSlot) {
+        const key = `SUBS_${activeWave}`;
+        const exists = cfg[key].some(p => p[0] === benchSlot && p[1] === courtSlot);
+        if (!exists) cfg[key].push([benchSlot, courtSlot]);
+        pendingBench = null;
+        renderAll();
+      }
+
+      function renderCourt() {
+        const isRoles = courtMode === 'roles';
+        document.getElementById('btnCourtModeRoles').className = isRoles
+          ? 'px-3 py-1 rounded-md text-xs font-bold bg-white text-slate-900 shadow-xs transition'
+          : 'px-3 py-1 rounded-md text-xs font-bold text-slate-300 hover:text-white transition';
+        document.getElementById('btnCourtModeSubs').className = !isRoles
+          ? 'px-3 py-1 rounded-md text-xs font-bold bg-white text-slate-900 shadow-xs transition'
+          : 'px-3 py-1 rounded-md text-xs font-bold text-slate-300 hover:text-white transition';
+
+        document.getElementById('courtActionHint').textContent = isRoles ? t('hint_roles') : t('hint_subs');
+        document.getElementById('bottomRoleBar').classList.toggle('hidden', !isRoles);
+        document.getElementById('bottomSubBar').classList.toggle('hidden', isRoles);
+
+        document.getElementById('rotBadge').textContent = String(previewRotations);
+        document.getElementById('btnRotateReset').classList.toggle('hidden', previewRotations === 0);
+
+        const visibleRoles = ROLES_DEF.filter(r => !r.cond || r.cond());
+        if (!visibleRoles.some(r => r.key === activeRoleKey)) activeRoleKey = 'SPIKER_SLOT';
+
+        // Bottom Role Palette
+        document.getElementById('rolePalette').innerHTML = visibleRoles.map(r => {
+          const active = r.key === activeRoleKey;
+          return `<button type="button" data-pick-role="${r.key}" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition flex items-center gap-1.5 ${active ? `${r.badge} border-transparent shadow-sm ring-2 ring-orange-400/50` : 'bg-white border-slate-300 text-slate-700 hover:border-slate-400'}">
+            <span>${t(r.i18n)}</span>
+            <span class="font-mono text-[10px] opacity-80">#${cfg[r.key]}</span>
+          </button>`;
+        }).join('');
+        document.querySelectorAll('[data-pick-role]').forEach(btn => {
+          btn.addEventListener('click', () => { activeRoleKey = btn.dataset.pickRole; renderCourt(); });
+        });
+
+        // Bottom Sub Wave Tabs & Turn
+        document.getElementById('subWaveTabs').innerHTML = [1, 2, 3, 4].map(w => {
+          const cnt = cfg[`SUBS_${w}`].length;
+          const active = w === activeWave;
+          return `<button type="button" data-wave-tab="${w}" class="px-3 py-1 rounded-lg text-xs font-bold border transition ${active ? 'bg-[#1b2532] text-white border-[#1b2532] shadow-xs' : 'bg-white text-slate-700 border-slate-300 hover:border-slate-400'}">
+            ${t('wave_lbl')} ${w} <span class="font-mono text-[10px] opacity-75">(${cnt})</span>
+          </button>`;
+        }).join('');
+        document.querySelectorAll('[data-wave-tab]').forEach(btn => {
+          btn.addEventListener('click', () => { activeWave = Number(btn.dataset.waveTab); pendingBench = null; renderCourt(); });
+        });
+
+        const turnVal = cfg[`SUBS_${activeWave}_TURN`];
+        document.getElementById('inpActiveSubTurn').value = turnVal;
+        const routeBadge = document.getElementById('activeSubRouteBadge');
+        if (cfg.KOGANE && cfg.KOGANE_UNLOCKS_SUB === activeWave) {
+          routeBadge.textContent = t('route_kogane', { t: cfg.KOGANE_TURN });
+        } else {
+          const r = subRoute(turnVal);
+          routeBadge.textContent = r === 'ouverture' ? t('route_ouverture')
+            : r === 'point_adverse' ? t('route_point_adverse')
+            : t('route_service', { s: Math.max(0, turnVal - 1) });
+        }
+
+        const activePairs = cfg[`SUBS_${activeWave}`];
+        document.getElementById('subStepInstruction').textContent = pendingBench
+          ? t('step_pick_court', { b: pendingBench })
+          : t('step_pick_bench');
+
+        document.getElementById('activeWaveChips').innerHTML = activePairs.length
+          ? activePairs.map((p, idx) => `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-300 font-mono text-xs font-bold text-slate-800 shadow-2xs">
+              <span>B${p[0]} → ${p[1] === 7 ? 'L (7)' : '#' + p[1]}</span>
+              <button type="button" data-del-swap="${idx}" class="text-slate-400 hover:text-rose-600 font-bold">×</button>
+            </span>`).join('')
+          : `<span class="text-xs text-slate-500 italic">${t('wave_empty')}</span>`;
+
+        document.querySelectorAll('[data-del-swap]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            cfg[`SUBS_${activeWave}`].splice(Number(btn.dataset.delSwap), 1);
+            renderAll();
+          });
+        });
+
+        // Build each of the 7 court cards in EXACT in-game order:
+        // Top row: 1 (Serve), 6, 5 | Bottom row: 7 (Libero), 2, 3, 4
+        function renderCourtSlot(slotNum) {
+          const wrap = document.getElementById(`slotWrap_${slotNum}`);
+          if (!wrap) return;
+          const isLibero = slotNum === 7;
+          const roles = isLibero ? [] : visibleRoles.filter(r => rotateSlot(cfg[r.key], previewRotations) === slotNum);
+
+          // Swaps targeting this slot across active wave (highlighted) + subtle indicator for other waves
+          const activeIn = activePairs.filter(p => p[1] === slotNum).map(p => p[0]);
+          const otherIn = [];
+          for (let w = 1; w <= 4; w++) {
+            if (w === activeWave) continue;
+            cfg[`SUBS_${w}`].forEach(p => { if (p[1] === slotNum) otherIn.push(`V${w}:B${p[0]}`); });
+          }
+
+          const targetable = !isRoles && pendingBench !== null;
+          const roleBadges = roles.map(r => `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold shadow-2xs ${r.badge}">${t(r.i18n)}</span>`).join('');
+          const activeSwapBadges = activeIn.map(b => `<span class="px-2 py-0.5 rounded-md bg-[#0e7490] text-white font-mono text-[11px] font-bold">← B${b}</span>`).join('');
+          const otherSwapHint = otherIn.length ? `<div class="text-[10px] font-mono text-slate-400 truncate">${otherIn.join(' · ')}</div>` : '';
+
+          wrap.innerHTML = `
+            <div class="flex flex-col items-center gap-1.5">
+              <button type="button" data-court-slot="${slotNum}" class="player-card w-full min-h-[112px] sm:min-h-[124px] rounded-xl p-2.5 text-left relative flex flex-col justify-between cursor-pointer ${targetable ? 'card-targetable' : ''}">
+                ${slotNum === 1 ? '<span class="absolute -top-2 left-2 px-2 py-0.5 rounded bg-emerald-600 text-white font-mono text-[10px] font-bold shadow-xs">Serve</span>' : ''}
+                ${isLibero ? '<span class="absolute -top-2 left-2 px-2 py-0.5 rounded bg-amber-600 text-white font-mono text-[10px] font-bold shadow-xs">Libéro (7)</span>' : ''}
+
+                <div class="flex items-center justify-end w-full pt-0.5">
+                  <span class="w-6 h-6 rounded-full bg-slate-100 border border-slate-300 font-mono text-[11px] font-extrabold text-slate-700 flex items-center justify-center">${isLibero ? 'L' : slotNum}</span>
+                </div>
+
+                <div class="flex flex-col gap-1 my-auto py-1">
+                  ${roleBadges || (!isLibero ? '<span class="text-xs text-slate-400 font-medium">—</span>' : '<span class="text-xs font-bold text-slate-600">Libéro</span>')}
+                  ${activeSwapBadges ? `<div class="flex flex-wrap gap-1 pt-0.5">${activeSwapBadges}</div>` : ''}
+                </div>
+
+                ${otherSwapHint}
+              </button>
+              <span class="w-6 h-6 rounded-full bg-[#1b2532] text-white font-mono text-xs font-extrabold flex items-center justify-center shadow">${isLibero ? '7' : slotNum}</span>
+            </div>
+          `;
+        }
+
+        [1, 6, 5, 7, 2, 3, 4].forEach(renderCourtSlot);
+
+        // Right Vertical Bench Column (1 -> 6)
+        document.getElementById('benchColumn').innerHTML = [1, 2, 3, 4, 5, 6].map(b => {
+          const isPicked = !isRoles && pendingBench === b;
+          const targetsNow = activePairs.filter(p => p[0] === b).map(p => p[1] === 7 ? 'L' : '#' + p[1]);
+          const targetsAny = [];
+          for (let w = 1; w <= 4; w++) {
+            cfg[`SUBS_${w}`].forEach(p => { if (p[0] === b) targetsAny.push(`V${w}→${p[1] === 7 ? 'L' : '#' + p[1]}`); });
+          }
+          return `
+            <button type="button" draggable="true" data-bench-slot="${b}" class="bench-chip w-full rounded-xl px-2.5 py-2 border flex items-center justify-between gap-2 text-left cursor-grab active:cursor-grabbing ${isPicked ? 'bg-[#ea6a1f] border-orange-300 text-white shadow' : 'bg-slate-800/90 hover:bg-slate-700/90 border-slate-600/80 text-slate-100'}">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-7 h-7 rounded-full font-mono text-xs font-extrabold flex items-center justify-center shrink-0 ${isPicked ? 'bg-white text-[#ea6a1f]' : 'bg-slate-900 border border-slate-500 text-white'}">${b}</span>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold leading-tight truncate">${activeLang === 'fr' ? 'Banc' : 'Bench'} ${b}</div>
+                  <div class="font-mono text-[10px] truncate ${isPicked ? 'text-orange-100' : 'text-slate-400'}">${targetsNow.length ? '→ ' + targetsNow.join(', ') : (targetsAny.length ? targetsAny[0] : '—')}</div>
+                </div>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        // Wire Court Clicks + Drag & Drop
+        document.querySelectorAll('[data-court-slot]').forEach(btn => {
+          const slot = Number(btn.dataset.courtSlot);
+          btn.addEventListener('click', () => {
+            if (courtMode === 'roles') {
+              if (slot === 7) return;
+              previewRotations = 0;
+              cfg[activeRoleKey] = slot;
+              renderAll();
+            } else if (pendingBench !== null) {
+              addSwapPair(pendingBench, slot);
+            }
+          });
+          btn.addEventListener('dragover', e => { e.preventDefault(); btn.classList.add('drag-over'); });
+          btn.addEventListener('dragleave', () => btn.classList.remove('drag-over'));
+          btn.addEventListener('drop', e => {
+            e.preventDefault(); btn.classList.remove('drag-over');
+            const b = parseInt(e.dataTransfer.getData('text/plain'), 10);
+            if (b >= 1 && b <= 6) {
+              courtMode = 'subs';
+              previewRotations = 0;
+              addSwapPair(b, slot);
+            }
+          });
+        });
+
+        // Wire Bench Clicks + Drag Start
+        document.querySelectorAll('[data-bench-slot]').forEach(btn => {
+          const b = Number(btn.dataset.benchSlot);
+          btn.addEventListener('click', () => {
+            courtMode = 'subs';
+            previewRotations = 0;
+            pendingBench = (pendingBench === b) ? null : b;
+            renderCourt();
+          });
+          btn.addEventListener('dragstart', e => {
+            courtMode = 'subs';
+            e.dataTransfer.setData('text/plain', String(b));
+          });
+        });
+      }
+
+      function renderSidebarAndPreview() {
+        const warns = computeWarnings();
+        const pill = document.getElementById('validationStatusPill');
+        const wBox = document.getElementById('warningsBox');
+        if (!warns.length) {
+          pill.textContent = t('val_ok');
+          pill.className = 'px-2.5 py-0.5 rounded-full font-mono text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
+          wBox.classList.add('hidden');
+        } else {
+          pill.textContent = t('val_warn', { n: warns.length });
+          pill.className = 'px-2.5 py-0.5 rounded-full font-mono text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300';
+          wBox.classList.remove('hidden');
+          wBox.innerHTML = warns.map(w => `<div class="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-[11px] text-amber-900 flex items-start gap-2"><span>⚠</span><span>${w}</span></div>`).join('');
+        }
+
+        const steps = computeTimelineSteps();
+        document.getElementById('timelineContainer').innerHTML = steps.map((st, idx) => `
+          <div class="flex items-start gap-2.5 rounded-xl bg-slate-50 border border-slate-200 px-3 py-2">
+            <span class="font-mono text-[10px] font-bold text-slate-400 mt-0.5 w-4 shrink-0">${idx + 1}.</span>
+            <span class="px-1.5 py-0.5 rounded font-mono text-[10px] font-bold shrink-0 ${st.accent ? 'bg-[#ea6a1f] text-white' : 'bg-slate-200 text-slate-700'}">${st.tag}</span>
+            <span class="text-slate-700 leading-snug">${st.text}</span>
+          </div>
+        `).join('');
+
+        const krPill = document.getElementById('keepRatePill');
+        if (!cfg.ENABLE_ISSUE_RESET || cfg.ISSUE_LIMIT <= 0) {
+          krPill.textContent = activeLang === 'fr' ? 'Filtre : OFF' : 'Filter: OFF';
+        } else if (!isIT() && KEEP_RATE_TABLE[cfg.ISSUE_LIMIT] && KEEP_RATE_TABLE[cfg.ISSUE_LIMIT][cfg.NO_ABANDON_SCORE_CONTRE] !== undefined) {
+          const pct = KEEP_RATE_TABLE[cfg.ISSUE_LIMIT][cfg.NO_ABANDON_SCORE_CONTRE];
+          krPill.textContent = activeLang === 'fr' ? `~${pct}% runs gardées` : `~${pct}% runs kept`;
+        } else {
+          krPill.textContent = `Max ${cfg.ISSUE_LIMIT} · Safe ≥ ${cfg.NO_ABANDON_SCORE_CONTRE}`;
+        }
+
+        const txt = generateTxt();
+        document.getElementById('txtPreviewCode').textContent = txt;
+        document.getElementById('txtLineCount').textContent = `${txt.trim().split('\n').length} lines`;
+        document.getElementById('launchCmdPreview').textContent = `python Contest_stable.py ${sanitizeFilename(configName)}`;
+
+        document.getElementById('btnExportMinimal').className = exportMode === 'minimal'
+          ? 'px-2 py-0.5 rounded text-[11px] font-bold bg-white text-slate-900 shadow-2xs transition'
+          : 'px-2 py-0.5 rounded text-[11px] font-bold text-slate-600 hover:text-slate-900 transition';
+        document.getElementById('btnExportFull').className = exportMode === 'full'
+          ? 'px-2 py-0.5 rounded text-[11px] font-bold bg-white text-slate-900 shadow-2xs transition'
+          : 'px-2 py-0.5 rounded text-[11px] font-bold text-slate-600 hover:text-slate-900 transition';
+      }
+
+      function renderSettingsTabs() {
+        document.querySelectorAll('.settings-tab').forEach(btn => {
+          const active = btn.dataset.settingsTab === activeSettingsTab;
+          btn.className = active
+            ? 'settings-tab px-3.5 py-2 text-xs sm:text-sm font-bold border-b-2 border-[#ea6a1f] text-[#ea6a1f] transition'
+            : 'settings-tab px-3.5 py-2 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition';
+        });
+        ['strategy', 'filters', 'advanced'].forEach(tab => {
+          document.getElementById(`panel_${tab}`).classList.toggle('hidden', tab !== activeSettingsTab);
+        });
+      }
+
+      function renderAll() {
+        const it = isIT();
+        document.querySelectorAll('.mode-tab').forEach(btn => {
+          const active = btn.dataset.mode === cfg.GAME_MODE;
+          btn.className = active
+            ? 'mode-tab px-3.5 py-1.5 rounded-md text-xs font-extrabold bg-white text-slate-900 shadow transition'
+            : 'mode-tab px-3.5 py-1.5 rounded-md text-xs font-bold text-slate-300 hover:text-white transition';
+        });
+
+        const modeInfos = {
+          cc: 'Club Contest · Auto 1.2x · 2 spikes/pt',
+          it: 'Infinite Trial · Manuel · 1 spike/pt',
+          it2: 'Infinite Trial · Manuel · 2 spikes/pt',
+        };
+        document.getElementById('modeInfoPill').textContent = modeInfos[cfg.GAME_MODE] || cfg.GAME_MODE;
+
+        document.getElementById('wrapTanakaSecond').classList.toggle('opacity-50', cfg.CONCEDE_FIRST_POINT);
+        document.getElementById('chkTanakaSecond').disabled = cfg.CONCEDE_FIRST_POINT;
+        document.getElementById('wrapTanakaOnCue').classList.toggle('opacity-50', it);
+        document.getElementById('chkTanakaOnCue').disabled = it;
+        document.getElementById('itExtraOptions').classList.toggle('hidden', !it);
+
+        document.getElementById('selUkaiMissing').disabled = !cfg.CHECK_UKAI;
+        document.getElementById('selUkaiMissing').classList.toggle('opacity-50', !cfg.CHECK_UKAI);
+        document.getElementById('koganeSubPanel').classList.toggle('hidden', !cfg.KOGANE);
+        document.getElementById('aoneSubPanel').classList.toggle('hidden', !cfg.AONE);
+        document.getElementById('wrapFutakuchiCard').classList.toggle('opacity-50', it);
+        document.getElementById('futakuchiSubPanel').classList.toggle('hidden', !cfg.FUTAKUCHI || it);
+
+        document.getElementById('issueSubPanel').classList.toggle('hidden', !cfg.ENABLE_ISSUE_RESET);
+        document.getElementById('wrapNoKoraiCard').classList.toggle('opacity-50', it);
+        document.getElementById('noKoraiSubPanel').classList.toggle('hidden', !cfg.ENABLE_NO_KORAI_RESET || it);
+
+        document.getElementById('savedCountBadge').textContent = String(savedConfigs.length);
+
+        renderSettingsTabs();
+        renderCourt();
+        renderSidebarAndPreview();
+        persistDraft();
+      }
+
+      function syncInputsFromState() {
+        document.getElementById('configNameInput').value = configName;
+        document.getElementById('chkConcedeFirst').checked = !!cfg.CONCEDE_FIRST_POINT;
+        document.getElementById('chkTanakaSecond').checked = !!cfg.TANAKA_ON_SECOND_POINT;
+        document.getElementById('inpTanakaRally').value = cfg.TANAKA_TAKES_RALLY;
+        document.getElementById('chkTanakaOnCue').checked = !!cfg.TANAKA_ON_CUE;
+        document.getElementById('chkSkipServErr').checked = !!cfg.SKIP_ON_SERVICE_ERROR;
+        document.getElementById('chkClickMoral').checked = !!cfg.CLICK_MORAL_BOOST;
+        document.getElementById('chkDeadRallyOnce').checked = !!cfg.COUNT_DEAD_RALLY_ONCE;
+
+        document.getElementById('chkUkai').checked = !!cfg.CHECK_UKAI;
+        document.getElementById('selUkaiMissing').value = cfg.UKAI_MISSING || 'reset';
+        document.getElementById('chkKogane').checked = !!cfg.KOGANE;
+        document.getElementById('inpKoganeTurn').value = cfg.KOGANE_TURN;
+        document.getElementById('selKoganeUnlocks').value = String(cfg.KOGANE_UNLOCKS_SUB || 0);
+        document.getElementById('chkAone').checked = !!cfg.AONE;
+        document.getElementById('inpAoneTurn').value = cfg.AONE_TURN;
+        document.getElementById('chkFutakuchi').checked = !!cfg.FUTAKUCHI;
+        document.getElementById('inpFutakuchiTurn').value = cfg.FUTAKUCHI_TURN;
+        document.getElementById('chkAoneBlock').checked = !!cfg.AONE_BLOCK;
+
+        document.getElementById('chkIssueReset').checked = !!cfg.ENABLE_ISSUE_RESET;
+        document.getElementById('inpIssueLimit').value = cfg.ISSUE_LIMIT;
+        document.getElementById('inpNoAbandonContre').value = cfg.NO_ABANDON_SCORE_CONTRE;
+        document.getElementById('chkNoKoraiReset').checked = !!cfg.ENABLE_NO_KORAI_RESET;
+        document.getElementById('inpNoKoraiLimit').value = cfg.NO_KORAI_LIMIT;
+        document.getElementById('inpNoAbandonKorai').value = cfg.NO_ABANDON_SCORE_KORAI;
+        document.getElementById('inpOppLimit').value = cfg.OPPONENT_POINTS_LIMIT;
+        document.getElementById('inpNoAbandonConcede').value = cfg.NO_ABANDON_SCORE_CONCEDE;
+        document.getElementById('inpRelaunchEvery').value = cfg.RELAUNCH_EVERY_N_RESETS;
+
+        document.getElementById('chkIncludeInstall').checked = !!includeInstallInTxt;
+        document.getElementById('inpAdbFolder').value = cfg.ADB_FOLDER;
+        document.getElementById('inpAdbSerial').value = cfg.ADB_SERIAL;
+        document.getElementById('inpWindowTitle').value = cfg.WINDOW_TITLE;
+        document.getElementById('selScriptLang').value = cfg.LANG;
+        document.getElementById('chkShowTimestamps').checked = !!cfg.SHOW_TIMESTAMPS;
+
+        document.querySelectorAll('[data-adv-num]').forEach(el => { el.value = cfg[el.dataset.advNum]; });
+        document.querySelectorAll('[data-adv-bool]').forEach(el => { el.checked = !!cfg[el.dataset.advBool]; });
+        document.getElementById('inpExtraLines').value = extraLinesText;
+      }
+
+      function applyLanguage() {
+        document.documentElement.lang = activeLang;
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const k = el.dataset.i18n;
+          if (I18N[activeLang][k] || I18N.en[k]) el.textContent = t(k);
+        });
+        document.getElementById('btnLangFR').className = activeLang === 'fr'
+          ? 'px-2 py-1 rounded text-[11px] font-mono font-bold bg-[#ea6a1f] text-white transition'
+          : 'px-2 py-1 rounded text-[11px] font-mono font-bold text-slate-400 hover:text-white transition';
+        document.getElementById('btnLangEN').className = activeLang === 'en'
+          ? 'px-2 py-1 rounded text-[11px] font-mono font-bold bg-[#ea6a1f] text-white transition'
+          : 'px-2 py-1 rounded text-[11px] font-mono font-bold text-slate-400 hover:text-white transition';
+      }
+
+      /* ===================================================================
+         SAVED CONFIGS, TOASTS, TOOLTIPS & BRIDGE
+      =================================================================== */
+      function renderSavedConfigsList() {
+        const list = document.getElementById('savedConfigsList');
+        if (!savedConfigs.length) {
+          list.innerHTML = `<div class="rounded-xl bg-slate-50 border border-slate-200 p-5 text-center text-xs text-slate-500">${t('saved_empty')}</div>`;
+          return;
+        }
+        list.innerHTML = savedConfigs.map((item, idx) => {
+          const subsCnt = [1, 2, 3, 4].reduce((a, w) => a + ((item.cfg[`SUBS_${w}`] || []).length), 0);
+          return `<div class="rounded-xl bg-slate-50 border border-slate-200 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-xs font-extrabold text-slate-900 truncate">${item.name}.txt</span>
+                <span class="px-1.5 py-0.5 rounded bg-slate-200 font-mono text-[10px] font-bold text-slate-700 uppercase">${item.cfg.GAME_MODE || 'cc'}</span>
+                <span class="font-mono text-[10px] text-slate-500">${subsCnt} swap(s)</span>
+              </div>
+              <div class="text-[10px] text-slate-400 mt-0.5">${item.updatedAt ? new Date(item.updatedAt).toLocaleString() : ''}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-saved-load="${idx}" class="px-2.5 py-1 rounded-lg bg-[#1b2532] hover:bg-slate-700 text-[11px] font-bold text-white transition">${t('btn_load')}</button>
+              <button type="button" data-saved-overwrite="${idx}" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-[11px] font-semibold text-slate-700 transition">${t('btn_overwrite')}</button>
+              <button type="button" data-saved-del="${idx}" class="px-2 py-1 rounded-lg bg-white hover:bg-rose-50 border border-slate-300 hover:border-rose-300 text-[11px] font-semibold text-rose-600 transition">${t('btn_delete')}</button>
+            </div>
+          </div>`;
+        }).join('');
+
+        list.querySelectorAll('[data-saved-load]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const itm = savedConfigs[Number(btn.dataset.savedLoad)];
+            if (!itm) return;
+            cfg = { ...clone(SCRIPT_DEFAULTS), ...clone(itm.cfg) };
+            configName = itm.name;
+            extraLinesText = itm.extraLinesText || '';
+            includeInstallInTxt = !!itm.includeInstallInTxt;
+            syncInputsFromState(); renderAll();
+            document.getElementById('savedModal').classList.add('hidden');
+            showToast(t('toast_loaded', { name: itm.name }), 'success');
+          });
+        });
+        list.querySelectorAll('[data-saved-overwrite]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.savedOverwrite);
+            savedConfigs[idx] = { name: savedConfigs[idx].name, cfg: clone(cfg), extraLinesText, includeInstallInTxt, updatedAt: Date.now() };
+            persistSavedConfigs(); renderSavedConfigsList();
+            showToast(t('toast_saved', { name: savedConfigs[idx].name }), 'success');
+          });
+        });
+        list.querySelectorAll('[data-saved-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            savedConfigs.splice(Number(btn.dataset.savedDel), 1);
+            persistSavedConfigs(); renderSavedConfigsList(); renderAll();
+          });
+        });
+      }
+
+      function saveCurrentToBrowser(name) {
+        const clean = sanitizeFilename(name);
+        configName = clean;
+        const entry = { name: clean, cfg: clone(cfg), extraLinesText, includeInstallInTxt, updatedAt: Date.now() };
+        const i = savedConfigs.findIndex(x => x.name.toLowerCase() === clean.toLowerCase());
+        if (i !== -1) savedConfigs[i] = entry; else savedConfigs.unshift(entry);
+        persistSavedConfigs(); syncInputsFromState(); renderAll();
+        showToast(t('toast_saved', { name: clean }), 'success');
+      }
+
+      function showToast(msg, type = 'info') {
+        const box = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        const cls = type === 'error' ? 'bg-rose-700 text-white' : type === 'success' ? 'bg-emerald-700 text-white' : 'bg-[#1b2532] text-white';
+        el.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold transition-all duration-200 translate-y-2 opacity-0 ${cls}`;
+        el.textContent = msg;
+        box.appendChild(el);
+        requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+        setTimeout(() => { el.classList.add('opacity-0', 'translate-y-2'); setTimeout(() => el.remove(), 220); }, 2600);
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).catch(() => {}); return true; }
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.top = '-9999px';
+        document.body.appendChild(ta); ta.select();
+        let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta); return ok;
+      }
+
+      function setupTooltips() {
+        const tipEl = document.getElementById('globalHelpTooltip');
+        const show = btn => {
+          const k = btn.dataset.tip; if (!k) return;
+          tipEl.textContent = t(k); tipEl.classList.remove('hidden');
+          const r = btn.getBoundingClientRect();
+          tipEl.style.top = `${Math.max(8, r.bottom + 8)}px`;
+          tipEl.style.left = `${Math.min(window.innerWidth - tipEl.offsetWidth - 12, Math.max(12, r.left - 24))}px`;
+        };
+        const hide = () => tipEl.classList.add('hidden');
+        document.addEventListener('mouseover', e => { const b = e.target.closest('.help-tip'); if (b) show(b); });
+        document.addEventListener('mouseout', e => { if (e.target.closest('.help-tip')) hide(); });
+        document.addEventListener('focusin', e => { const b = e.target.closest('.help-tip'); if (b) show(b); });
+        document.addEventListener('focusout', e => { if (e.target.closest('.help-tip')) hide(); });
+      }
+
+      async function pingBridge(silent) {
+        const dot = document.getElementById('bridgeDot'), lbl = document.getElementById('bridgeLabel');
+        try {
+          const ctrl = new AbortController(); const tm = setTimeout(() => ctrl.abort(), 900);
+          const res = await fetch('http://127.0.0.1:8765/health', { signal: ctrl.signal });
+          clearTimeout(tm);
+          if (res.ok) {
+            dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+            lbl.textContent = t('bridge_online');
+            return true;
+          }
+        } catch (e) {}
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        lbl.textContent = t('bridge_offline');
+        if (!silent) showToast(t('toast_bridge_fail'), 'info');
+        return false;
+      }
+
+      function handleFileUpload(file) {
+        if (!file) return;
+        const r = new FileReader();
+        r.onload = () => {
+          const n = importFromText(String(r.result || ''), file.name);
+          if (n > 0) {
+            document.getElementById('importModal').classList.add('hidden');
+            showToast(t('toast_imported', { n }), 'success');
+          }
+        };
+        r.readAsText(file, 'utf-8');
+      }
+
+      /* ===================================================================
+         WIRE EVENTS
+      =================================================================== */
+      function wireEvents() {
+        document.getElementById('btnLangFR').addEventListener('click', () => { activeLang = 'fr'; try { localStorage.setItem(STORAGE_LANG_KEY, 'fr'); } catch (e) {} applyLanguage(); renderAll(); });
+        document.getElementById('btnLangEN').addEventListener('click', () => { activeLang = 'en'; try { localStorage.setItem(STORAGE_LANG_KEY, 'en'); } catch (e) {} applyLanguage(); renderAll(); });
+        document.getElementById('configNameInput').addEventListener('input', e => { configName = e.target.value; renderSidebarAndPreview(); persistDraft(); });
+        document.getElementById('btnBridgePing').addEventListener('click', () => pingBridge(false));
+
+        document.querySelectorAll('.mode-tab').forEach(btn => {
+          btn.addEventListener('click', () => { cfg.GAME_MODE = btn.dataset.mode; renderAll(); });
+        });
+        document.querySelectorAll('.settings-tab').forEach(btn => {
+          btn.addEventListener('click', () => { activeSettingsTab = btn.dataset.settingsTab; renderSettingsTabs(); });
+        });
+
+        // Court controls
+        document.getElementById('btnCourtModeRoles').addEventListener('click', () => { courtMode = 'roles'; pendingBench = null; renderCourt(); });
+        document.getElementById('btnCourtModeSubs').addEventListener('click', () => { courtMode = 'subs'; previewRotations = 0; renderCourt(); });
+        document.getElementById('btnGoToSubs').addEventListener('click', () => { courtMode = 'subs'; previewRotations = 0; renderCourt(); });
+        document.getElementById('btnRotateStep').addEventListener('click', () => { previewRotations = (previewRotations + 1) % 6; renderCourt(); });
+        document.getElementById('btnRotateReset').addEventListener('click', () => { previewRotations = 0; renderCourt(); });
+        document.getElementById('inpActiveSubTurn').addEventListener('input', e => {
+          cfg[`SUBS_${activeWave}_TURN`] = Math.max(0, Math.min(20, parseInt(e.target.value, 10) || 0)); renderAll();
+        });
+        document.getElementById('btnClearActiveWave').addEventListener('click', () => { cfg[`SUBS_${activeWave}`] = []; pendingBench = null; renderAll(); });
+
+        // Strategy
+        document.getElementById('chkConcedeFirst').addEventListener('change', e => {
+          cfg.CONCEDE_FIRST_POINT = e.target.checked;
+          if (cfg.CONCEDE_FIRST_POINT) cfg.TANAKA_ON_SECOND_POINT = false;
+          syncInputsFromState(); renderAll();
+        });
+        document.getElementById('chkTanakaSecond').addEventListener('change', e => { cfg.TANAKA_ON_SECOND_POINT = e.target.checked; renderAll(); });
+        document.getElementById('inpTanakaRally').addEventListener('input', e => { cfg.TANAKA_TAKES_RALLY = Math.max(1, Math.min(10, parseInt(e.target.value, 10) || 1)); renderAll(); });
+        document.getElementById('btnTanakaDec').addEventListener('click', () => { cfg.TANAKA_TAKES_RALLY = Math.max(1, cfg.TANAKA_TAKES_RALLY - 1); syncInputsFromState(); renderAll(); });
+        document.getElementById('btnTanakaInc').addEventListener('click', () => { cfg.TANAKA_TAKES_RALLY = Math.min(10, cfg.TANAKA_TAKES_RALLY + 1); syncInputsFromState(); renderAll(); });
+        document.getElementById('chkTanakaOnCue').addEventListener('change', e => { cfg.TANAKA_ON_CUE = e.target.checked; renderAll(); });
+        document.getElementById('chkSkipServErr').addEventListener('change', e => { cfg.SKIP_ON_SERVICE_ERROR = e.target.checked; renderAll(); });
+        document.getElementById('chkClickMoral').addEventListener('change', e => { cfg.CLICK_MORAL_BOOST = e.target.checked; renderAll(); });
+        document.getElementById('chkDeadRallyOnce').addEventListener('change', e => { cfg.COUNT_DEAD_RALLY_ONCE = e.target.checked; renderAll(); });
+
+        // Effects
+        document.getElementById('chkUkai').addEventListener('change', e => { cfg.CHECK_UKAI = e.target.checked; renderAll(); });
+        document.getElementById('selUkaiMissing').addEventListener('change', e => { cfg.UKAI_MISSING = e.target.value; renderAll(); });
+        document.getElementById('chkKogane').addEventListener('change', e => { cfg.KOGANE = e.target.checked; renderAll(); });
+        document.getElementById('inpKoganeTurn').addEventListener('input', e => { cfg.KOGANE_TURN = Math.max(0, parseInt(e.target.value, 10) || 0); renderAll(); });
+        document.getElementById('selKoganeUnlocks').addEventListener('change', e => { cfg.KOGANE_UNLOCKS_SUB = Number(e.target.value) || 0; renderAll(); });
+        document.getElementById('chkAone').addEventListener('change', e => { cfg.AONE = e.target.checked; renderAll(); });
+        document.getElementById('inpAoneTurn').addEventListener('input', e => { cfg.AONE_TURN = Math.max(0, parseInt(e.target.value, 10) || 0); renderAll(); });
+        document.getElementById('chkFutakuchi').addEventListener('change', e => { cfg.FUTAKUCHI = e.target.checked; renderAll(); });
+        document.getElementById('inpFutakuchiTurn').addEventListener('input', e => { cfg.FUTAKUCHI_TURN = Math.max(0, parseInt(e.target.value, 10) || 0); renderAll(); });
+        document.getElementById('chkAoneBlock').addEventListener('change', e => { cfg.AONE_BLOCK = e.target.checked; renderAll(); });
+
+        // Filters
+        document.getElementById('chkIssueReset').addEventListener('change', e => { cfg.ENABLE_ISSUE_RESET = e.target.checked; renderAll(); });
+        document.getElementById('inpIssueLimit').addEventListener('input', e => { cfg.ISSUE_LIMIT = Math.max(0, parseInt(e.target.value, 10) || 0); renderAll(); });
+        document.getElementById('inpNoAbandonContre').addEventListener('input', e => { cfg.NO_ABANDON_SCORE_CONTRE = Math.max(0, parseInt(e.target.value, 10) || 0); renderAll(); });
+        document.getElementById('chkNoKoraiReset').addEventListener('change', e => { cfg.ENABLE_NO_KORAI_RESET = e.target.checked; renderAll(); });
+        document.getElementById('inpNoKoraiLimit').addEventListener('input', e => { cfg.NO_KORAI_LIMIT = Math.max(0, parseInt(e.target.value, 10) || 0); renderAll(); });
+        document.getElementById('inpNoAbandonKorai').addEventListener('input', e => { cfg.NO_ABANDON_SCORE_KORAI = Math.max(0, parseInt(e.target.value, 10) || 0); renderAll(); });
+        document.getElementById('inpOppLimit').addEventListener('input', e => { cfg.OPPONENT_POINTS_LIMIT = Math.max(0, parseInt(e.target.value, 10) || 0); renderAll(); });
+        document.getElementById('inpNoAbandonConcede').addEventListener('input', e => { cfg.NO_ABANDON_SCORE_CONCEDE = Math.max(0, parseInt(e.target.value, 10) || 0); renderAll(); });
+        document.getElementById('inpRelaunchEvery').addEventListener('input', e => { cfg.RELAUNCH_EVERY_N_RESETS = Math.max(0, parseInt(e.target.value, 10) || 0); renderAll(); });
+
+        // Advanced
+        document.getElementById('chkIncludeInstall').addEventListener('change', e => { includeInstallInTxt = e.target.checked; renderAll(); });
+        document.getElementById('inpAdbFolder').addEventListener('input', e => { cfg.ADB_FOLDER = e.target.value; renderAll(); });
+        document.getElementById('inpAdbSerial').addEventListener('input', e => { cfg.ADB_SERIAL = e.target.value; renderAll(); });
+        document.getElementById('inpWindowTitle').addEventListener('input', e => { cfg.WINDOW_TITLE = e.target.value; renderAll(); });
+        document.getElementById('selScriptLang').addEventListener('change', e => { cfg.LANG = e.target.value; renderAll(); });
+        document.getElementById('chkShowTimestamps').addEventListener('change', e => { cfg.SHOW_TIMESTAMPS = e.target.checked; renderAll(); });
+        document.querySelectorAll('[data-adv-num]').forEach(el => {
+          el.addEventListener('input', () => { const v = parseFloat(el.value); if (Number.isFinite(v)) cfg[el.dataset.advNum] = v; renderAll(); });
+        });
+        document.querySelectorAll('[data-adv-bool]').forEach(el => {
+          el.addEventListener('change', () => { cfg[el.dataset.advBool] = el.checked; renderAll(); });
+        });
+        document.getElementById('inpExtraLines').addEventListener('input', e => { extraLinesText = e.target.value; renderAll(); });
+
+        // Export & Share
+        document.getElementById('btnExportMinimal').addEventListener('click', () => { exportMode = 'minimal'; renderSidebarAndPreview(); persistDraft(); });
+        document.getElementById('btnExportFull').addEventListener('click', () => { exportMode = 'full'; renderSidebarAndPreview(); persistDraft(); });
+        document.getElementById('btnCopyTxt').addEventListener('click', () => { copyText(generateTxt()); showToast(t('toast_copied_txt'), 'success'); });
+        document.getElementById('btnCopyCmd').addEventListener('click', () => { copyText(document.getElementById('launchCmdPreview').textContent); showToast(t('toast_copied_cmd'), 'success'); });
+        document.getElementById('btnDownloadTxt').addEventListener('click', () => {
+          const clean = sanitizeFilename(configName);
+          const blob = new Blob([generateTxt()], { type: 'text/plain;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a'); a.href = url; a.download = `${clean}.txt`;
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 500);
+          showToast(t('toast_downloaded', { name: clean }), 'success');
+        });
+        document.getElementById('btnCopyShareLink').addEventListener('click', () => {
+          const base = window.location.href.split('#')[0];
+          const code = `#cfg=${encodeShareHash()}`;
+          copyText(base.startsWith('http') ? `${base}${code}` : code);
+          showToast(t('toast_copied_link'), 'success');
+        });
+
+        document.getElementById('btnResetAll').addEventListener('click', () => {
+          cfg = clone(SCRIPT_DEFAULTS); extraLinesText = ''; previewRotations = 0; pendingBench = null;
+          syncInputsFromState(); renderAll(); showToast(t('toast_reset'), 'info');
+        });
+
+        // Saved modal
+        document.getElementById('btnOpenSaved').addEventListener('click', () => {
+          document.getElementById('saveConfigNameInput').value = sanitizeFilename(configName);
+          renderSavedConfigsList();
+          document.getElementById('savedModal').classList.remove('hidden');
+        });
+        document.getElementById('btnCloseSaved').addEventListener('click', () => document.getElementById('savedModal').classList.add('hidden'));
+        document.getElementById('btnQuickSave').addEventListener('click', () => saveCurrentToBrowser(configName));
+        document.getElementById('saveConfigForm').addEventListener('submit', e => {
+          e.preventDefault();
+          saveCurrentToBrowser(document.getElementById('saveConfigNameInput').value);
+          renderSavedConfigsList();
+        });
+
+        // Import modal & drag/drop
+        document.getElementById('btnOpenImport').addEventListener('click', () => {
+          document.getElementById('importTextArea').value = '';
+          document.getElementById('importModal').classList.remove('hidden');
+        });
+        document.getElementById('btnCloseImport').addEventListener('click', () => document.getElementById('importModal').classList.add('hidden'));
+        document.getElementById('btnCancelImport').addEventListener('click', () => document.getElementById('importModal').classList.add('hidden'));
+        document.getElementById('btnConfirmImport').addEventListener('click', () => {
+          const n = importFromText(document.getElementById('importTextArea').value);
+          if (n > 0) { document.getElementById('importModal').classList.add('hidden'); showToast(t('toast_imported', { n }), 'success'); }
+        });
+
+        const wireDrop = (zone, fileInp) => {
+          zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drop-active'); });
+          zone.addEventListener('dragleave', () => zone.classList.remove('drop-active'));
+          zone.addEventListener('drop', e => {
+            e.preventDefault(); zone.classList.remove('drop-active');
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) handleFileUpload(e.dataTransfer.files[0]);
+          });
+          fileInp.addEventListener('change', e => {
+            if (e.target.files && e.target.files[0]) handleFileUpload(e.target.files[0]);
+            e.target.value = '';
+          });
+        };
+        wireDrop(document.getElementById('quickDropZone'), document.getElementById('hiddenFileInput'));
+        wireDrop(document.getElementById('modalDropZone'), document.getElementById('modalFileInput'));
+        document.getElementById('btnQuickImportFile').addEventListener('click', () => document.getElementById('hiddenFileInput').click());
+        document.getElementById('modalDropZone').addEventListener('click', () => document.getElementById('modalFileInput').click());
+
+        ['savedModal', 'importModal'].forEach(id => {
+          const m = document.getElementById(id);
+          m.addEventListener('click', e => { if (e.target === m) m.classList.add('hidden'); });
+        });
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape') {
+            document.getElementById('savedModal').classList.add('hidden');
+            document.getElementById('importModal').classList.add('hidden');
+          }
+        });
+      }
+
+      /* ===================================================================
+         INIT
+      =================================================================== */
+      applyLanguage();
+      setupTooltips();
+      wireEvents();
+      if (window.location.hash && window.location.hash.includes('#cfg=')) {
+        importFromText(window.location.hash);
+      } else {
+        loadDraft();
+        syncInputsFromState();
+        renderAll();
+      }
+      pingBridge(true);
+    })();
+  </script>
+</body>
+</html>
