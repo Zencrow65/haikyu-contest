@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Haikyu!! Fly High — Contest Bot Configurator v2</title>
+  <title>Haikyu!! Fly High — Contest Bot Configurator v3</title>
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -162,6 +162,82 @@
        MAIN CONTENT
   ====================================================================== -->
   <main class="max-w-[1380px] mx-auto px-3 sm:px-5 py-4 space-y-5">
+
+    <!-- ===================================================================
+         PC BRIDGE CONTROL BAR (SHOWN AUTOMATICALLY WHEN BRIDGE IS CONNECTED)
+    ==================================================================== -->
+    <section id="pcControlBar" class="hidden rounded-2xl bg-white border border-slate-200 shadow-md overflow-hidden">
+      <!-- Top Control Strip -->
+      <div class="px-4 py-3 bg-[#1b2532] text-white flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Start / Stop -->
+          <button id="btnBotStart" type="button" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white shadow flex items-center gap-1.5 transition">
+            <span>▶</span>
+            <span data-i18n="pc_start">Lancer le Bot</span>
+          </button>
+          <button id="btnBotStop" type="button" disabled class="px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-extrabold text-white shadow flex items-center gap-1.5 transition">
+            <span>⏹</span>
+            <span data-i18n="pc_stop">Arrêter</span>
+          </button>
+
+          <!-- Script Selector -->
+          <select id="selBridgeScript" aria-label="Bot script" class="rounded-lg bg-slate-800 border border-slate-600 px-2.5 py-1.5 font-mono text-xs text-slate-100 focus:outline-none focus:border-orange-400"></select>
+
+          <!-- Live Run Status Badge -->
+          <span id="botRunStatusPill" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 font-mono text-[11px] font-semibold text-slate-300">Idle</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="btnPcDetect" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-slate-100 flex items-center gap-1.5 transition">
+            <span>🔍</span>
+            <span data-i18n="pc_detect">Auto-détecter LDPlayer</span>
+          </button>
+          <button id="btnPcSaveDisk" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-slate-100 transition" data-i18n="pc_save_disk">
+            💾 Écrire sur PC
+          </button>
+          <button id="btnPcConfigs" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-slate-100 transition" data-i18n="pc_configs_btn">
+            📁 Dossier config/
+          </button>
+          <button id="btnPcScreenshots" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-slate-100 transition" data-i18n="pc_screens_btn">
+            🖼️ Captures
+          </button>
+          <button id="btnPcDownloadLog" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-slate-100 transition" data-i18n="pc_dl_log">
+            ⬇ log_detailled.txt
+          </button>
+          <button id="btnToggleLogs" type="button" class="px-2.5 py-1.5 rounded-lg bg-[#ea6a1f] hover:bg-[#f97316] text-xs font-bold text-white transition" data-i18n="pc_toggle_logs">
+            Console
+          </button>
+        </div>
+      </div>
+
+      <!-- Auto-Detect Quick Results Bar (hidden until detect clicked) -->
+      <div id="pcDetectPanel" class="hidden px-4 py-3 bg-slate-50 border-b border-slate-200 space-y-2 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-bold text-slate-800" data-i18n="pc_detect_res_title">Détection automatique PC / LDPlayer</span>
+          <button id="btnCloseDetect" type="button" class="text-slate-400 hover:text-slate-700 font-bold text-sm">×</button>
+        </div>
+        <div id="pcDetectBody" class="grid grid-cols-1 md:grid-cols-3 gap-2.5"></div>
+      </div>
+
+      <!-- Collapsible Live Console Drawer -->
+      <div id="pcLogsDrawer" class="hidden bg-[#0f1722] text-slate-100">
+        <div class="px-4 py-2 bg-[#16212e] border-b border-slate-700/80 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <div class="flex items-center gap-2">
+            <span class="font-mono font-bold text-slate-300" data-i18n="pc_console_title">Sortie en direct (stdout)</span>
+            <span id="pcLogCount" class="font-mono text-slate-400">0</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="inline-flex items-center gap-1.5 text-slate-300 cursor-pointer">
+              <input id="chkLogAutoScroll" type="checkbox" checked class="w-3.5 h-3.5 accent-[#ea6a1f]" />
+              <span data-i18n="pc_autoscroll">Auto-scroll</span>
+            </label>
+            <button id="btnCopyLiveLogs" type="button" data-i18n="btn_copy_txt" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold transition">Copier</button>
+            <button id="btnClearLiveLogs" type="button" data-i18n="btn_clear_wave" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold transition">Vider</button>
+          </div>
+        </div>
+        <div id="pcLogsBox" class="p-3.5 font-mono text-[11px] leading-relaxed h-64 overflow-y-auto space-y-0.5"></div>
+      </div>
+    </section>
 
     <!-- ===================================================================
          HERO SECTION: IN-GAME TEAM LINEUP COURT REPLICA
@@ -755,6 +831,78 @@
     </div>
   </div>
 
+
+  <!-- =====================================================================
+       MODAL: BRIDGE PC SETUP / CONNECTION
+  ====================================================================== -->
+  <div id="bridgeModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="w-full max-w-lg rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-3">
+        <div>
+          <h2 data-i18n="br_modal_title" class="text-base font-extrabold text-slate-900">Connexion au Bridge PC</h2>
+          <p data-i18n="br_modal_sub" class="text-xs text-slate-500">Permet de lancer Contest_stable.py, détecter LDPlayer et lire les logs depuis ce site.</p>
+        </div>
+        <button id="btnCloseBridgeModal" type="button" class="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 text-xs text-slate-700">
+        <div id="bridgeModalStatusBox" class="rounded-xl p-3 border font-semibold"></div>
+        <ol class="list-decimal list-inside space-y-1.5 text-slate-600 leading-relaxed">
+          <li data-i18n="br_step1">Placez bridge.py et Lancer_Bot.bat dans le même dossier que Contest_stable.py.</li>
+          <li data-i18n="br_step2">Double-cliquez sur Lancer_Bot.bat (laissez la petite fenêtre ouverte).</li>
+          <li data-i18n="br_step3">Ce site passe automatiquement au vert et débloque les boutons Lancer / Arrêter / Auto-détecter.</li>
+        </ol>
+        <div class="pt-2 border-t border-slate-200 space-y-1.5">
+          <label for="inpBridgeUrl" class="block text-[11px] font-bold text-slate-600" data-i18n="br_url_lbl">Adresse du Bridge local</label>
+          <div class="flex gap-2">
+            <input id="inpBridgeUrl" type="text" value="http://127.0.0.1:8765" class="flex-1 rounded-xl bg-slate-50 border border-slate-300 px-3 py-2 font-mono text-xs text-slate-900" />
+            <button id="btnRetryBridge" type="button" data-i18n="br_retry" class="px-4 py-2 rounded-xl bg-[#ea6a1f] hover:bg-[#f97316] text-xs font-extrabold text-white transition">Tester</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: PC CONFIG FOLDER (config/*.txt ON DISK)
+  ====================================================================== -->
+  <div id="pcConfigsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="w-full max-w-xl max-h-[85vh] rounded-2xl bg-white border border-slate-200 shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-3">
+        <div>
+          <h2 data-i18n="pc_cfg_title" class="text-base font-extrabold text-slate-900">Dossier config/ sur votre PC</h2>
+          <p data-i18n="pc_cfg_sub" class="text-xs text-slate-500">Chargez, écrasez ou supprimez directement les fichiers .txt dans votre dossier local.</p>
+        </div>
+        <button id="btnClosePcConfigs" type="button" class="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+        </button>
+      </div>
+      <div id="pcConfigsList" class="p-4 overflow-y-auto space-y-2 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: VICTORY SCREENSHOTS GALLERY (screenshot/)
+  ====================================================================== -->
+  <div id="screenshotsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="w-full max-w-4xl max-h-[88vh] rounded-2xl bg-white border border-slate-200 shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-3">
+        <div>
+          <h2 data-i18n="pc_scr_title" class="text-base font-extrabold text-slate-900">Captures de victoire (screenshot/)</h2>
+          <p data-i18n="pc_scr_sub" class="text-xs text-slate-500">Dernières runs archivées sur votre PC. Cliquez une image pour l'agrandir.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnRefreshScreens" type="button" data-i18n="pc_refresh" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-semibold text-slate-700 transition">Actualiser</button>
+          <button id="btnCloseScreenshots" type="button" class="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+          </button>
+        </div>
+      </div>
+      <div id="screenshotsGrid" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 flex-1"></div>
+    </div>
+  </div>
+
   <!-- FLOATING TOOLTIP & TOASTS -->
   <div id="globalHelpTooltip" role="tooltip" class="hidden fixed z-[70] max-w-xs rounded-xl bg-[#1b2532] border border-slate-600 px-3 py-2 text-[11px] text-slate-100 leading-relaxed shadow-xl pointer-events-none"></div>
   <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
@@ -976,7 +1124,42 @@
           toast_downloaded: '{name}.txt téléchargé !',
           toast_imported: '{n} réglage(s) importé(s).',
           toast_reset: 'Réglages réinitialisés.',
-          toast_bridge_fail: 'Bridge PC non détecté (127.0.0.1:8765). Normal avant l\'Étape 2.',
+          toast_bridge_fail: 'Bridge PC non détecté sur 127.0.0.1:8765. Lancez Lancer_Bot.bat.',
+          bridge_running: 'PC : Bot actif',
+          pc_start: 'Lancer le Bot',
+          pc_stop: 'Arrêter',
+          pc_detect: 'Auto-détecter LDPlayer',
+          pc_save_disk: '💾 Écrire sur PC',
+          pc_configs_btn: '📁 Dossier config/',
+          pc_screens_btn: '🖼️ Captures',
+          pc_dl_log: '⬇ log_detailled.txt',
+          pc_toggle_logs: 'Console',
+          pc_detect_res_title: 'Détection automatique PC / LDPlayer',
+          pc_console_title: 'Sortie en direct (stdout)',
+          pc_autoscroll: 'Auto-scroll',
+          br_modal_title: 'Connexion au Bridge PC',
+          br_modal_sub: 'Permet de lancer Contest_stable.py, détecter LDPlayer et lire les logs depuis ce site.',
+          br_step1: 'Placez bridge.py et Lancer_Bot.bat dans le même dossier que Contest_stable.py.',
+          br_step2: 'Double-cliquez sur Lancer_Bot.bat (laissez la petite fenêtre ouverte).',
+          br_step3: 'Ce site passe automatiquement au vert et débloque les boutons Lancer / Arrêter / Auto-détecter.',
+          br_url_lbl: 'Adresse du Bridge local',
+          br_retry: 'Tester',
+          pc_cfg_title: 'Dossier config/ sur votre PC',
+          pc_cfg_sub: 'Chargez, écrasez ou supprimez directement les fichiers .txt dans votre dossier local.',
+          pc_scr_title: 'Captures de victoire (screenshot/)',
+          pc_scr_sub: 'Dernières runs archivées sur votre PC. Cliquez une image pour l\'agrandir.',
+          pc_refresh: 'Actualiser',
+          pc_idle: 'En attente',
+          pc_running_lbl: 'En cours',
+          pc_cfg_empty: 'Aucun fichier .txt trouvé dans config/ sur votre PC.',
+          pc_scr_empty: 'Aucune capture trouvée dans screenshot/ pour le moment.',
+          toast_pc_saved: 'Fichier config/{name}.txt écrit sur votre PC !',
+          toast_bot_started: 'Bot lancé avec config/{name}.txt !',
+          toast_bot_stopped: 'Bot arrêté.',
+          toast_detect_ok: 'Détection terminée !',
+          toast_bridge_ok: 'Connecté au Bridge PC !',
+          toast_logs_copied: 'Logs copiés !',
+
         },
         en: {
           bridge_offline: 'PC: Offline',
@@ -1106,7 +1289,42 @@
           toast_downloaded: 'Downloaded {name}.txt!',
           toast_imported: 'Imported {n} setting(s).',
           toast_reset: 'Reset to defaults.',
-          toast_bridge_fail: 'PC Bridge not detected (127.0.0.1:8765). Expected before Step 2.',
+          toast_bridge_fail: 'PC Bridge not detected on 127.0.0.1:8765. Run Lancer_Bot.bat.',
+          bridge_running: 'PC: Bot Running',
+          pc_start: 'Start Bot',
+          pc_stop: 'Stop',
+          pc_detect: 'Auto-Detect LDPlayer',
+          pc_save_disk: '💾 Save to PC',
+          pc_configs_btn: '📁 PC config/',
+          pc_screens_btn: '🖼️ Screenshots',
+          pc_dl_log: '⬇ log_detailled.txt',
+          pc_toggle_logs: 'Console',
+          pc_detect_res_title: 'PC / LDPlayer Auto-Detection',
+          pc_console_title: 'Live Output (stdout)',
+          pc_autoscroll: 'Auto-scroll',
+          br_modal_title: 'PC Bridge Connection',
+          br_modal_sub: 'Lets you launch Contest_stable.py, auto-detect LDPlayer, and stream live logs from this site.',
+          br_step1: 'Place bridge.py and Lancer_Bot.bat in the same folder as Contest_stable.py.',
+          br_step2: 'Double-click Lancer_Bot.bat (keep the small terminal window open).',
+          br_step3: 'This site automatically turns green and unlocks Start / Stop / Auto-Detect.',
+          br_url_lbl: 'Local Bridge URL',
+          br_retry: 'Test',
+          pc_cfg_title: 'PC config/ Folder',
+          pc_cfg_sub: 'Load, overwrite, or delete .txt files directly inside your local folder.',
+          pc_scr_title: 'Victory Screenshots (screenshot/)',
+          pc_scr_sub: 'Latest archived runs on your PC. Click any image to open full size.',
+          pc_refresh: 'Refresh',
+          pc_idle: 'Idle',
+          pc_running_lbl: 'Running',
+          pc_cfg_empty: 'No .txt files found in your local config/ folder.',
+          pc_scr_empty: 'No screenshots found in screenshot/ yet.',
+          toast_pc_saved: 'Saved config/{name}.txt directly on your PC!',
+          toast_bot_started: 'Bot started with config/{name}.txt!',
+          toast_bot_stopped: 'Bot stopped.',
+          toast_detect_ok: 'Auto-detection complete!',
+          toast_bridge_ok: 'Connected to PC Bridge!',
+          toast_logs_copied: 'Logs copied!',
+
         },
       };
 
@@ -1118,6 +1336,26 @@
       let exportMode = 'minimal';
       let extraLinesText = '';
       let savedConfigs = loadSavedConfigs();
+
+      const STORAGE_BRIDGE_URL_KEY = 'hfh_bot_bridge_url_v1';
+      let bridgeUrl = loadBridgeUrl();
+      let bridgeOnline = false;
+      let bridgeRunning = false;
+      let bridgeScripts = [];
+      let bridgeActiveConfig = null;
+      let bridgeStartedAt = null;
+      let bridgeLogSeq = 0;
+      let liveLogs = [];
+      let bridgePollTimer = null;
+
+      function loadBridgeUrl() {
+        try {
+          const u = localStorage.getItem(STORAGE_BRIDGE_URL_KEY);
+          if (u && /^https?:\/\//.test(u)) return u.replace(/\/+$/, '');
+        } catch (e) {}
+        return 'http://127.0.0.1:8765';
+      }
+
 
       // UI state
       let activeSettingsTab = 'strategy'; // 'strategy' | 'filters' | 'advanced'
@@ -1929,22 +2167,378 @@
         document.addEventListener('focusout', e => { if (e.target.closest('.help-tip')) hide(); });
       }
 
-      async function pingBridge(silent) {
-        const dot = document.getElementById('bridgeDot'), lbl = document.getElementById('bridgeLabel');
+      function escapeHtml(str) {
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function formatElapsed(startedSec) {
+        if (!startedSec) return '';
+        const diff = Math.max(0, Math.floor(Date.now() / 1000 - startedSec));
+        const m = Math.floor(diff / 60), s = diff % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      function updateBridgeUI() {
+        const dot = document.getElementById('bridgeDot');
+        const lbl = document.getElementById('bridgeLabel');
+        const bar = document.getElementById('pcControlBar');
+        const btnStart = document.getElementById('btnBotStart');
+        const btnStop = document.getElementById('btnBotStop');
+        const statusPill = document.getElementById('botRunStatusPill');
+        const selScript = document.getElementById('selBridgeScript');
+
+        bar.classList.toggle('hidden', !bridgeOnline);
+
+        if (!bridgeOnline) {
+          dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+          lbl.textContent = t('bridge_offline');
+        } else if (bridgeRunning) {
+          dot.className = 'w-2 h-2 rounded-full bg-orange-400 animate-pulse';
+          lbl.textContent = t('bridge_running');
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+          lbl.textContent = t('bridge_online');
+        }
+
+        if (bridgeOnline) {
+          btnStart.disabled = bridgeRunning;
+          btnStart.classList.toggle('opacity-50', bridgeRunning);
+          btnStop.disabled = !bridgeRunning;
+
+          if (bridgeRunning) {
+            const el = formatElapsed(bridgeStartedAt);
+            statusPill.textContent = `${t('pc_running_lbl')} · ${bridgeActiveConfig || ''}${el ? ' · ' + el : ''}`;
+            statusPill.className = 'px-2.5 py-1 rounded-lg bg-emerald-900/60 border border-emerald-500/50 font-mono text-[11px] font-bold text-emerald-200';
+          } else {
+            statusPill.textContent = t('pc_idle');
+            statusPill.className = 'px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 font-mono text-[11px] font-semibold text-slate-300';
+          }
+
+          if (bridgeScripts.length) {
+            const cur = selScript.value;
+            selScript.innerHTML = bridgeScripts.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+            if (bridgeScripts.includes(cur)) selScript.value = cur;
+          } else {
+            selScript.innerHTML = '<option value="">Contest_stable.py (?)</option>';
+          }
+        }
+
+        const stBox = document.getElementById('bridgeModalStatusBox');
+        if (stBox) {
+          if (bridgeOnline) {
+            stBox.className = 'rounded-xl p-3 border bg-emerald-50 border-emerald-200 text-emerald-800 font-semibold';
+            stBox.textContent = `✓ ${t('bridge_online')} (${bridgeUrl})${bridgeScripts.length ? ' · ' + bridgeScripts.join(', ') : ''}`;
+          } else {
+            stBox.className = 'rounded-xl p-3 border bg-slate-50 border-slate-200 text-slate-700 font-semibold';
+            stBox.textContent = `• ${t('bridge_offline')} (${bridgeUrl})`;
+          }
+        }
+      }
+
+      function renderLiveLogs() {
+        const box = document.getElementById('pcLogsBox');
+        document.getElementById('pcLogCount').textContent = `${liveLogs.length} lines`;
+        if (!liveLogs.length) {
+          box.innerHTML = '<div class="text-slate-500 italic">Waiting for bot output...</div>';
+          return;
+        }
+        box.innerHTML = liveLogs.map(entry => {
+          const txt = entry.text || '';
+          let color = 'text-slate-200';
+          if (entry.src === 'bridge' || txt.includes('[BRIDGE]')) color = 'text-cyan-300 font-semibold';
+          else if (/\[ALERTE\]|\[ARRÊT\]|\[PROBLÈME\]|\[ERROR\]|Traceback/i.test(txt)) color = 'text-amber-300';
+          else if (/VICTOIRE|confirmé|détecté|PRÉSENT|Démarré/i.test(txt)) color = 'text-emerald-300';
+          return `<div class="${color} whitespace-pre-wrap break-words">${escapeHtml(txt)}</div>`;
+        }).join('');
+        if (document.getElementById('chkLogAutoScroll').checked) {
+          box.scrollTop = box.scrollHeight;
+        }
+      }
+
+      async function bridgeFetch(path, options = {}, timeoutMs = 4000) {
+        const ctrl = new AbortController();
+        const tm = setTimeout(() => ctrl.abort(), timeoutMs);
         try {
-          const ctrl = new AbortController(); const tm = setTimeout(() => ctrl.abort(), 900);
-          const res = await fetch('http://127.0.0.1:8765/health', { signal: ctrl.signal });
+          const res = await fetch(`${bridgeUrl}${path}`, { ...options, signal: ctrl.signal });
           clearTimeout(tm);
+          return res;
+        } catch (err) {
+          clearTimeout(tm);
+          throw err;
+        }
+      }
+
+      async function pingBridge(silent) {
+        try {
+          const res = await bridgeFetch('/health', {}, 1000);
           if (res.ok) {
-            dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-            lbl.textContent = t('bridge_online');
+            const data = await res.json();
+            const wasOffline = !bridgeOnline;
+            bridgeOnline = true;
+            bridgeRunning = !!data.running;
+            bridgeScripts = Array.isArray(data.scripts) ? data.scripts : [];
+            bridgeActiveConfig = data.active_config || null;
+            bridgeStartedAt = data.started_at || null;
+            updateBridgeUI();
+            if (wasOffline && !silent) showToast(t('toast_bridge_ok'), 'success');
+            if (bridgeRunning) await pollBridgeLogs();
+            scheduleNextPoll();
             return true;
           }
         } catch (e) {}
-        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
-        lbl.textContent = t('bridge_offline');
+        bridgeOnline = false;
+        bridgeRunning = false;
+        updateBridgeUI();
         if (!silent) showToast(t('toast_bridge_fail'), 'info');
+        scheduleNextPoll();
         return false;
+      }
+
+      async function pollBridgeLogs() {
+        if (!bridgeOnline) return;
+        try {
+          const res = await bridgeFetch(`/logs?since=${bridgeLogSeq}`, {}, 1500);
+          if (!res.ok) return;
+          const data = await res.json();
+          bridgeRunning = !!data.running;
+          bridgeActiveConfig = data.active_config || null;
+          bridgeStartedAt = data.started_at || null;
+          if (Array.isArray(data.lines) && data.lines.length) {
+            data.lines.forEach(line => {
+              if (line.seq > bridgeLogSeq) {
+                bridgeLogSeq = line.seq;
+                liveLogs.push(line);
+              }
+            });
+            if (liveLogs.length > 1500) liveLogs = liveLogs.slice(-1500);
+            renderLiveLogs();
+          }
+          updateBridgeUI();
+        } catch (e) {
+          bridgeOnline = false;
+          bridgeRunning = false;
+          updateBridgeUI();
+        }
+      }
+
+      function scheduleNextPoll() {
+        if (bridgePollTimer) clearTimeout(bridgePollTimer);
+        const delay = bridgeOnline ? (bridgeRunning ? 550 : 2500) : 3500;
+        bridgePollTimer = setTimeout(async () => {
+          if (bridgeOnline && bridgeRunning) {
+            await pollBridgeLogs();
+            scheduleNextPoll();
+          } else {
+            await pingBridge(true);
+          }
+        }, delay);
+      }
+
+      async function startBotViaBridge() {
+        if (!bridgeOnline) return;
+        const clean = sanitizeFilename(configName);
+        const script = document.getElementById('selBridgeScript').value || undefined;
+        try {
+          const res = await bridgeFetch('/start', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: clean, content: generateTxt(), script }),
+          }, 5000);
+          const data = await res.json();
+          if (res.ok && data.ok) {
+            bridgeRunning = true;
+            bridgeActiveConfig = clean;
+            bridgeStartedAt = data.started_at || (Date.now() / 1000);
+            document.getElementById('pcLogsDrawer').classList.remove('hidden');
+            updateBridgeUI();
+            showToast(t('toast_bot_started', { name: clean }), 'success');
+            await pollBridgeLogs();
+            scheduleNextPoll();
+          } else {
+            showToast(data.message || data.error || 'Start failed', 'error');
+          }
+        } catch (e) {
+          showToast(t('toast_bridge_fail'), 'error');
+        }
+      }
+
+      async function stopBotViaBridge() {
+        if (!bridgeOnline) return;
+        try {
+          const res = await bridgeFetch('/stop', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: '{}',
+          }, 6000);
+          if (res.ok) {
+            bridgeRunning = false;
+            await pollBridgeLogs();
+            updateBridgeUI();
+            showToast(t('toast_bot_stopped'), 'info');
+          }
+        } catch (e) {
+          showToast(t('toast_bridge_fail'), 'error');
+        }
+      }
+
+      async function saveConfigToPcDisk() {
+        if (!bridgeOnline) return;
+        const clean = sanitizeFilename(configName);
+        try {
+          const res = await bridgeFetch('/configs', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: clean, content: generateTxt() }),
+          }, 4000);
+          const data = await res.json();
+          if (res.ok && data.ok) {
+            showToast(t('toast_pc_saved', { name: clean }), 'success');
+          } else {
+            showToast(data.error || 'Save error', 'error');
+          }
+        } catch (e) {
+          showToast(t('toast_bridge_fail'), 'error');
+        }
+      }
+
+      async function runPcAutoDetect() {
+        if (!bridgeOnline) return;
+        const panel = document.getElementById('pcDetectPanel');
+        const body = document.getElementById('pcDetectBody');
+        panel.classList.remove('hidden');
+        body.innerHTML = '<div class="text-slate-500 italic">Scanning LDPlayer / ADB...</div>';
+        try {
+          const q = cfg.ADB_FOLDER ? `?adb_folder=${encodeURIComponent(cfg.ADB_FOLDER)}` : '';
+          const res = await bridgeFetch(`/detect${q}`, {}, 8000);
+          const d = await res.json();
+          if (!res.ok || !d.ok) throw new Error('Detect failed');
+
+          let changed = false;
+          if (d.adb_folders && d.adb_folders.length && (!cfg.ADB_FOLDER || !d.adb_folders.includes(cfg.ADB_FOLDER))) {
+            cfg.ADB_FOLDER = d.adb_folders[0];
+            changed = true;
+          }
+          const onlineDevs = (d.adb_devices || []).filter(x => x.state === 'device' && x.serial);
+          if (onlineDevs.length) {
+            cfg.ADB_SERIAL = onlineDevs[0].serial;
+            changed = true;
+          }
+          if (d.windows && d.windows.length) {
+            cfg.WINDOW_TITLE = d.windows[0];
+            changed = true;
+          }
+          if (changed) {
+            includeInstallInTxt = true;
+            syncInputsFromState();
+            renderAll();
+          }
+
+          const folderBtns = (d.adb_folders || []).length
+            ? d.adb_folders.map(f => `<button type="button" data-pick-adb="${escapeHtml(f)}" class="block w-full text-left px-2 py-1 rounded border font-mono text-[11px] truncate transition ${cfg.ADB_FOLDER === f ? 'bg-emerald-50 border-emerald-400 text-emerald-900 font-bold' : 'bg-white border-slate-300 text-slate-700 hover:border-slate-400'}">${escapeHtml(f)}</button>`).join('')
+            : '<div class="text-slate-400 italic">No LDPlayer folder found</div>';
+
+          const devBtns = (d.adb_devices || []).length
+            ? d.adb_devices.map(dev => `<button type="button" data-pick-serial="${escapeHtml(dev.serial)}" class="block w-full text-left px-2 py-1 rounded border font-mono text-[11px] truncate transition ${cfg.ADB_SERIAL === dev.serial ? 'bg-emerald-50 border-emerald-400 text-emerald-900 font-bold' : 'bg-white border-slate-300 text-slate-700 hover:border-slate-400'}">${escapeHtml(dev.serial || '(none)')} <span class="opacity-70">[${escapeHtml(dev.state)}]</span></button>`).join('')
+            : '<div class="text-slate-400 italic">No ADB device (start LDPlayer & enable ADB)</div>';
+
+          const winBtns = (d.windows || []).length
+            ? d.windows.map(w => `<button type="button" data-pick-win="${escapeHtml(w)}" class="block w-full text-left px-2 py-1 rounded border font-mono text-[11px] truncate transition ${cfg.WINDOW_TITLE === w ? 'bg-emerald-50 border-emerald-400 text-emerald-900 font-bold' : 'bg-white border-slate-300 text-slate-700 hover:border-slate-400'}">${escapeHtml(w)}</button>`).join('')
+            : '<div class="text-slate-400 italic">No emulator window detected</div>';
+
+          body.innerHTML = `
+            <div class="space-y-1"><div class="text-[10px] font-bold uppercase text-slate-500">ADB_FOLDER</div>${folderBtns}</div>
+            <div class="space-y-1"><div class="text-[10px] font-bold uppercase text-slate-500">ADB_SERIAL</div>${devBtns}</div>
+            <div class="space-y-1"><div class="text-[10px] font-bold uppercase text-slate-500">WINDOW_TITLE</div>${winBtns}</div>
+          `;
+
+          body.querySelectorAll('[data-pick-adb]').forEach(b => b.addEventListener('click', () => { cfg.ADB_FOLDER = b.dataset.pickAdb; includeInstallInTxt = true; syncInputsFromState(); renderAll(); runPcAutoDetect(); }));
+          body.querySelectorAll('[data-pick-serial]').forEach(b => b.addEventListener('click', () => { if (!b.dataset.pickSerial) return; cfg.ADB_SERIAL = b.dataset.pickSerial; includeInstallInTxt = true; syncInputsFromState(); renderAll(); }));
+          body.querySelectorAll('[data-pick-win]').forEach(b => b.addEventListener('click', () => { cfg.WINDOW_TITLE = b.dataset.pickWin; includeInstallInTxt = true; syncInputsFromState(); renderAll(); }));
+
+          showToast(t('toast_detect_ok'), 'success');
+        } catch (e) {
+          body.innerHTML = '<div class="text-rose-600">Detection failed. Make sure bridge.py is running.</div>';
+        }
+      }
+
+      async function openPcConfigsModal() {
+        if (!bridgeOnline) return;
+        const list = document.getElementById('pcConfigsList');
+        list.innerHTML = '<div class="text-xs text-slate-500 p-4 text-center">Loading...</div>';
+        document.getElementById('pcConfigsModal').classList.remove('hidden');
+        try {
+          const res = await bridgeFetch('/configs', {}, 4000);
+          const data = await res.json();
+          const items = data.configs || [];
+          if (!items.length) {
+            list.innerHTML = `<div class="rounded-xl bg-slate-50 border border-slate-200 p-5 text-center text-xs text-slate-500">${t('pc_cfg_empty')}</div>`;
+            return;
+          }
+          list.innerHTML = items.map(it => `
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-mono text-xs font-extrabold text-slate-900 truncate">${escapeHtml(it.filename)}</div>
+                <div class="text-[10px] text-slate-400">${it.size} B · ${new Date(it.mtime * 1000).toLocaleString()}</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-pc-load="${escapeHtml(it.name)}" class="px-2.5 py-1 rounded-lg bg-[#1b2532] hover:bg-slate-700 text-[11px] font-bold text-white transition">${t('btn_load')}</button>
+                <button type="button" data-pc-del="${escapeHtml(it.name)}" class="px-2 py-1 rounded-lg bg-white hover:bg-rose-50 border border-slate-300 hover:border-rose-300 text-[11px] font-semibold text-rose-600 transition">${t('btn_delete')}</button>
+              </div>
+            </div>
+          `).join('');
+
+          list.querySelectorAll('[data-pc-load]').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const nm = btn.dataset.pcLoad;
+              const r = await bridgeFetch(`/configs/${encodeURIComponent(nm)}`, {}, 4000);
+              if (r.ok) {
+                const d = await r.json();
+                importFromText(d.content, d.name);
+                document.getElementById('pcConfigsModal').classList.add('hidden');
+                showToast(t('toast_loaded', { name: d.name }), 'success');
+              }
+            });
+          });
+          list.querySelectorAll('[data-pc-del]').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const nm = btn.dataset.pcDel;
+              const r = await bridgeFetch(`/configs/${encodeURIComponent(nm)}`, { method: 'DELETE' }, 4000);
+              if (r.ok) openPcConfigsModal();
+            });
+          });
+        } catch (e) {
+          list.innerHTML = '<div class="text-xs text-rose-600 p-4 text-center">Error loading PC configs.</div>';
+        }
+      }
+
+      async function openScreenshotsModal() {
+        if (!bridgeOnline) return;
+        const grid = document.getElementById('screenshotsGrid');
+        grid.innerHTML = '<div class="col-span-full text-xs text-slate-500 p-5 text-center">Loading...</div>';
+        document.getElementById('screenshotsModal').classList.remove('hidden');
+        try {
+          const res = await bridgeFetch('/screenshots', {}, 4000);
+          const data = await res.json();
+          const items = data.screenshots || [];
+          if (!items.length) {
+            grid.innerHTML = `<div class="col-span-full rounded-xl bg-slate-50 border border-slate-200 p-6 text-center text-xs text-slate-500">${t('pc_scr_empty')}</div>`;
+            return;
+          }
+          grid.innerHTML = items.map(sc => {
+            const url = `${bridgeUrl}/screenshots/${encodeURIComponent(sc.filename)}`;
+            return `<a href="${url}" target="_blank" rel="noopener" class="group rounded-xl overflow-hidden border border-slate-200 bg-slate-50 hover:border-[#ea6a1f] transition flex flex-col">
+              <div class="aspect-video bg-slate-900 overflow-hidden">
+                <img src="${url}" alt="${escapeHtml(sc.filename)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-200" />
+              </div>
+              <div class="px-2.5 py-2 flex items-center justify-between gap-2 text-[10px]">
+                <span class="font-mono font-bold text-slate-800 truncate">${escapeHtml(sc.filename)}</span>
+                <span class="text-slate-400 shrink-0">${new Date(sc.mtime * 1000).toLocaleDateString()}</span>
+              </div>
+            </a>`;
+          }).join('');
+        } catch (e) {
+          grid.innerHTML = '<div class="col-span-full text-xs text-rose-600 p-5 text-center">Error loading screenshots.</div>';
+        }
       }
 
       function handleFileUpload(file) {
@@ -1964,10 +2558,51 @@
          WIRE EVENTS
       =================================================================== */
       function wireEvents() {
-        document.getElementById('btnLangFR').addEventListener('click', () => { activeLang = 'fr'; try { localStorage.setItem(STORAGE_LANG_KEY, 'fr'); } catch (e) {} applyLanguage(); renderAll(); });
-        document.getElementById('btnLangEN').addEventListener('click', () => { activeLang = 'en'; try { localStorage.setItem(STORAGE_LANG_KEY, 'en'); } catch (e) {} applyLanguage(); renderAll(); });
+        document.getElementById('btnLangFR').addEventListener('click', () => { activeLang = 'fr'; try { localStorage.setItem(STORAGE_LANG_KEY, 'fr'); } catch (e) {} applyLanguage(); renderAll(); updateBridgeUI(); });
+        document.getElementById('btnLangEN').addEventListener('click', () => { activeLang = 'en'; try { localStorage.setItem(STORAGE_LANG_KEY, 'en'); } catch (e) {} applyLanguage(); renderAll(); updateBridgeUI(); });
         document.getElementById('configNameInput').addEventListener('input', e => { configName = e.target.value; renderSidebarAndPreview(); persistDraft(); });
-        document.getElementById('btnBridgePing').addEventListener('click', () => pingBridge(false));
+        document.getElementById('btnBridgePing').addEventListener('click', () => {
+          document.getElementById('inpBridgeUrl').value = bridgeUrl;
+          updateBridgeUI();
+          document.getElementById('bridgeModal').classList.remove('hidden');
+          pingBridge(true);
+        });
+        document.getElementById('btnCloseBridgeModal').addEventListener('click', () => document.getElementById('bridgeModal').classList.add('hidden'));
+        document.getElementById('btnRetryBridge').addEventListener('click', async () => {
+          const val = (document.getElementById('inpBridgeUrl').value || '').trim().replace(/\/+$/, '');
+          if (/^https?:\/\//.test(val)) {
+            bridgeUrl = val;
+            try { localStorage.setItem(STORAGE_BRIDGE_URL_KEY, bridgeUrl); } catch (e) {}
+          }
+          const ok = await pingBridge(false);
+          if (ok) document.getElementById('bridgeModal').classList.add('hidden');
+        });
+        document.getElementById('btnBotStart').addEventListener('click', startBotViaBridge);
+        document.getElementById('btnBotStop').addEventListener('click', stopBotViaBridge);
+        document.getElementById('btnPcDetect').addEventListener('click', runPcAutoDetect);
+        document.getElementById('btnCloseDetect').addEventListener('click', () => document.getElementById('pcDetectPanel').classList.add('hidden'));
+        document.getElementById('btnPcSaveDisk').addEventListener('click', saveConfigToPcDisk);
+        document.getElementById('btnPcConfigs').addEventListener('click', openPcConfigsModal);
+        document.getElementById('btnClosePcConfigs').addEventListener('click', () => document.getElementById('pcConfigsModal').classList.add('hidden'));
+        document.getElementById('btnPcScreenshots').addEventListener('click', openScreenshotsModal);
+        document.getElementById('btnRefreshScreens').addEventListener('click', openScreenshotsModal);
+        document.getElementById('btnCloseScreenshots').addEventListener('click', () => document.getElementById('screenshotsModal').classList.add('hidden'));
+        document.getElementById('btnPcDownloadLog').addEventListener('click', () => {
+          window.open(`${bridgeUrl}/log_detailed`, '_blank', 'noopener');
+        });
+        document.getElementById('btnToggleLogs').addEventListener('click', () => {
+          const d = document.getElementById('pcLogsDrawer');
+          d.classList.toggle('hidden');
+          if (!d.classList.contains('hidden')) { renderLiveLogs(); pollBridgeLogs(); }
+        });
+        document.getElementById('btnCopyLiveLogs').addEventListener('click', () => {
+          copyText(liveLogs.map(x => x.text).join('\n'));
+          showToast(t('toast_logs_copied'), 'success');
+        });
+        document.getElementById('btnClearLiveLogs').addEventListener('click', async () => {
+          liveLogs = []; renderLiveLogs();
+          try { await bridgeFetch('/clear_logs', { method: 'POST', body: '{}' }, 2000); } catch (e) {}
+        });
 
         document.querySelectorAll('.mode-tab').forEach(btn => {
           btn.addEventListener('click', () => { cfg.GAME_MODE = btn.dataset.mode; renderAll(); });
@@ -2109,7 +2744,7 @@
         document.getElementById('btnQuickImportFile').addEventListener('click', () => document.getElementById('hiddenFileInput').click());
         document.getElementById('modalDropZone').addEventListener('click', () => document.getElementById('modalFileInput').click());
 
-        ['savedModal', 'importModal'].forEach(id => {
+        ['savedModal', 'importModal', 'bridgeModal', 'pcConfigsModal', 'screenshotsModal'].forEach(id => {
           const m = document.getElementById(id);
           m.addEventListener('click', e => { if (e.target === m) m.classList.add('hidden'); });
         });
@@ -2117,6 +2752,9 @@
           if (e.key === 'Escape') {
             document.getElementById('savedModal').classList.add('hidden');
             document.getElementById('importModal').classList.add('hidden');
+            document.getElementById('bridgeModal').classList.add('hidden');
+            document.getElementById('pcConfigsModal').classList.add('hidden');
+            document.getElementById('screenshotsModal').classList.add('hidden');
           }
         });
       }
