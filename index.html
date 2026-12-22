@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Haikyu!! Fly High — Contest Bot Configurator v3</title>
+  <title>Haikyu!! Fly High — Contest Bot Configurator v4</title>
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -467,6 +467,21 @@
               </select>
             </div>
 
+            <!-- Manual Kuroo Block (Contest_kuroo.py) -->
+            <div id="wrapKurooBlockCard" class="rounded-xl bg-slate-50 border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-3">
+              <label class="flex items-center gap-2.5 cursor-pointer">
+                <input id="chkManualKuroo" type="checkbox" class="w-4 h-4 accent-[#ea6a1f]" />
+                <div>
+                  <div class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                    <span data-i18n="lbl_manual_kuroo">Contre manuel Kuroo (CC)</span>
+                    <span class="px-1.5 py-0.5 rounded bg-slate-200 font-mono text-[10px] font-bold text-slate-700">Contest_kuroo.py</span>
+                    <button type="button" class="help-tip" data-tip="tip_manual_kuroo">?</button>
+                  </div>
+                  <p data-i18n="desc_manual_kuroo" class="text-[11px] text-slate-500">Coupe l'Auto avant l'attaque adverse pour bloquer avec Kuroo, puis repasse aussitôt en Auto pour Korai.</p>
+                </div>
+              </label>
+            </div>
+
             <!-- Kogane -->
             <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2.5">
               <label class="flex items-center gap-2.5 cursor-pointer">
@@ -703,6 +718,28 @@
                 <input data-adv-bool="NARROW_SPIKE_SEARCH" type="checkbox" class="w-3.5 h-3.5 accent-[#ea6a1f]" />
                 <span>NARROW_SPIKE_SEARCH</span>
               </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input data-adv-bool="USE_DXCAM" type="checkbox" class="w-3.5 h-3.5 accent-[#ea6a1f]" />
+                <span>USE_DXCAM (GPU)</span>
+              </label>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+              <div>
+                <label class="block text-[10px] font-mono text-slate-500 mb-1">KUROO_BLOCK_AUTO_DELAY</label>
+                <input data-adv-num="KUROO_BLOCK_AUTO_DELAY" type="number" step="0.05" min="0" max="2" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-2 py-1.5 font-mono text-xs text-slate-900" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-mono text-slate-500 mb-1">KUROO_BLOCK_GUARD</label>
+                <input data-adv-num="KUROO_BLOCK_GUARD" type="number" step="0.5" min="1" max="15" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-2 py-1.5 font-mono text-xs text-slate-900" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-mono text-slate-500 mb-1">CONF_NORMAL_POPUP</label>
+                <input data-adv-num="CONF_NORMAL_POPUP" type="number" step="0.05" min="0.4" max="0.99" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-2 py-1.5 font-mono text-xs text-slate-900" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-mono text-slate-500 mb-1">KUROO_POPUP_PER_TURN</label>
+                <input data-adv-num="KUROO_POPUP_PER_TURN" type="number" step="1" min="1" max="6" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-2 py-1.5 font-mono text-xs text-slate-900" />
+              </div>
             </div>
           </div>
 
@@ -984,6 +1021,14 @@
         RESTART_ON_STUCK_LOADING: true,
         RESTART_ON_MATCH_ERROR: true,
         NARROW_SPIKE_SEARCH: true,
+
+        // Contest_kuroo.py additions
+        MANUAL_KUROO_BLOCK: false,
+        KUROO_BLOCK_AUTO_DELAY: 0.25,
+        KUROO_BLOCK_GUARD: 6.5,
+        KUROO_POPUP_PER_TURN: 2,
+        CONF_NORMAL_POPUP: 0.70,
+        USE_DXCAM: true,
       };
 
       const INSTALL_KEYS = ['ADB_FOLDER', 'WINDOW_TITLE', 'ADB_SERIAL', 'LANG', 'SHOW_TIMESTAMPS'];
@@ -1159,6 +1204,10 @@
           toast_detect_ok: 'Détection terminée !',
           toast_bridge_ok: 'Connecté au Bridge PC !',
           toast_logs_copied: 'Logs copiés !',
+          lbl_manual_kuroo: 'Contre manuel Kuroo (CC)',
+          desc_manual_kuroo: 'Coupe l\'Auto avant l\'attaque adverse pour bloquer avec Kuroo, puis repasse aussitôt en Auto pour Korai.',
+          tip_manual_kuroo: 'Recommandé avec Contest_kuroo.py : anticipe l\'attaque adverse (marqueurs NORMAL + ancres strategie.py), clique le contre de Kuroo puis rend la main à l\'Auto.',
+
 
         },
         en: {
@@ -1324,6 +1373,10 @@
           toast_detect_ok: 'Auto-detection complete!',
           toast_bridge_ok: 'Connected to PC Bridge!',
           toast_logs_copied: 'Logs copied!',
+          lbl_manual_kuroo: 'Manual Kuroo Block (CC)',
+          desc_manual_kuroo: 'Exits Auto before opponent attacks to block with Kuroo, then returns to Auto immediately for Korai.',
+          tip_manual_kuroo: 'Use with Contest_kuroo.py: anticipates opponent attacks (NORMAL markers + strategie.py anchors), clicks Kuroo block, then hands back to Auto.',
+
 
         },
       };
@@ -1446,11 +1499,11 @@
 
         const sections = [
           { title: 'GAME MODE & STRATEGY', keys: ['GAME_MODE', 'CONCEDE_FIRST_POINT', 'TANAKA_ON_SECOND_POINT', 'TANAKA_TAKES_RALLY', 'TANAKA_ON_CUE', 'SKIP_ON_SERVICE_ERROR', 'AFTER_TANAKA_SPIKE', 'CLICK_MORAL_BOOST', 'COUNT_DEAD_RALLY_ONCE'] },
-          { title: 'EFFECTS & FUTAKUCHI', keys: ['CHECK_UKAI', 'UKAI_MISSING', 'AONE', 'AONE_TURN', 'KOGANE', 'KOGANE_TURN', 'KOGANE_UNLOCKS_SUB', 'FUTAKUCHI', 'FUTAKUCHI_TURN', 'AONE_BLOCK'] },
+          { title: 'EFFECTS & FUTAKUCHI', keys: ['CHECK_UKAI', 'UKAI_MISSING', 'MANUAL_KUROO_BLOCK', 'AONE', 'AONE_TURN', 'KOGANE', 'KOGANE_TURN', 'KOGANE_UNLOCKS_SUB', 'FUTAKUCHI', 'FUTAKUCHI_TURN', 'AONE_BLOCK'] },
           { title: 'LINE-UP (STARTING SLOTS 1-6)', keys: ['SPIKER_SLOT', 'TANAKA_SLOT', 'BLOCKER_SLOT', 'FUTAKUCHI_SLOT', 'AONE_SLOT'] },
           { title: 'SUBSTITUTIONS (bench, slot)', keys: ['SUBS_1', 'SUBS_1_TURN', 'SUBS_2', 'SUBS_2_TURN', 'SUBS_3', 'SUBS_3_TURN', 'SUBS_4', 'SUBS_4_TURN'] },
           { title: 'FILTERS & RESETS', keys: ['ENABLE_ISSUE_RESET', 'ISSUE_LIMIT', 'NO_ABANDON_SCORE_CONTRE', 'ENABLE_NO_KORAI_RESET', 'NO_KORAI_LIMIT', 'NO_ABANDON_SCORE_KORAI', 'OPPONENT_POINTS_LIMIT', 'NO_ABANDON_SCORE_CONCEDE', 'RELAUNCH_EVERY_N_RESETS'] },
-          { title: 'TIMINGS & WATCHDOGS', keys: ['AFTER_POINT_DELAY', 'PLAY_STEP', 'FREEZE_TIMEOUT', 'BLOCK_FREEZE_TIMEOUT', 'NO_MATCH_LIMIT', 'STALL_TIMEOUT', 'CONTEST_CLOSED_HOUR', 'RESTART_ON_FREEZE', 'RESTART_ON_STUCK_LOADING', 'RESTART_ON_MATCH_ERROR', 'NARROW_SPIKE_SEARCH'] },
+          { title: 'TIMINGS & WATCHDOGS', keys: ['AFTER_POINT_DELAY', 'PLAY_STEP', 'FREEZE_TIMEOUT', 'BLOCK_FREEZE_TIMEOUT', 'NO_MATCH_LIMIT', 'STALL_TIMEOUT', 'CONTEST_CLOSED_HOUR', 'RESTART_ON_FREEZE', 'RESTART_ON_STUCK_LOADING', 'RESTART_ON_MATCH_ERROR', 'NARROW_SPIKE_SEARCH', 'USE_DXCAM', 'KUROO_BLOCK_AUTO_DELAY', 'KUROO_BLOCK_GUARD', 'KUROO_POPUP_PER_TURN', 'CONF_NORMAL_POPUP'] },
         ];
         if (includeInstallInTxt) sections.unshift({ title: 'PC INSTALL & OUTPUT', keys: INSTALL_KEYS });
 
@@ -1703,6 +1756,15 @@
           later.push({ o: cfg.AONE_TURN, tag: `Aone T${cfg.AONE_TURN}`, text: isFr ? `Contrôle Aone 3 stacks (reset si absent).` : `Check Aone 3 stacks (reset if missing).` });
         }
         later.sort((a, b) => a.o - b.o).forEach(e => steps.push(e));
+        if (cfg.MANUAL_KUROO_BLOCK && !it) {
+          steps.push({
+            tag: 'Kuroo',
+            accent: true,
+            text: isFr
+              ? `Phase 2 : contre manuel Kuroo (#${cfg.BLOCKER_SLOT}) anticipé puis retour Auto immédiat pour Korai.`
+              : `Phase 2: anticipated manual Kuroo block (#${cfg.BLOCKER_SLOT}) then immediate return to Auto for Korai.`
+          });
+        }
         return steps;
       }
 
@@ -1944,7 +2006,7 @@
         const txt = generateTxt();
         document.getElementById('txtPreviewCode').textContent = txt;
         document.getElementById('txtLineCount').textContent = `${txt.trim().split('\n').length} lines`;
-        document.getElementById('launchCmdPreview').textContent = `python Contest_stable.py ${sanitizeFilename(configName)}`;
+        document.getElementById('launchCmdPreview').textContent = `python ${cfg.MANUAL_KUROO_BLOCK && !isIT() ? 'Contest_kuroo.py' : 'Contest_stable.py'} ${sanitizeFilename(configName)}`;
 
         document.getElementById('btnExportMinimal').className = exportMode === 'minimal'
           ? 'px-2 py-0.5 rounded text-[11px] font-bold bg-white text-slate-900 shadow-2xs transition'
@@ -1993,6 +2055,7 @@
         document.getElementById('koganeSubPanel').classList.toggle('hidden', !cfg.KOGANE);
         document.getElementById('aoneSubPanel').classList.toggle('hidden', !cfg.AONE);
         document.getElementById('wrapFutakuchiCard').classList.toggle('opacity-50', it);
+        document.getElementById('wrapKurooBlockCard').classList.toggle('opacity-50', it);
         document.getElementById('futakuchiSubPanel').classList.toggle('hidden', !cfg.FUTAKUCHI || it);
 
         document.getElementById('issueSubPanel').classList.toggle('hidden', !cfg.ENABLE_ISSUE_RESET);
@@ -2018,6 +2081,7 @@
         document.getElementById('chkDeadRallyOnce').checked = !!cfg.COUNT_DEAD_RALLY_ONCE;
 
         document.getElementById('chkUkai').checked = !!cfg.CHECK_UKAI;
+        document.getElementById('chkManualKuroo').checked = !!cfg.MANUAL_KUROO_BLOCK;
         document.getElementById('selUkaiMissing').value = cfg.UKAI_MISSING || 'reset';
         document.getElementById('chkKogane').checked = !!cfg.KOGANE;
         document.getElementById('inpKoganeTurn').value = cfg.KOGANE_TURN;
@@ -2342,7 +2406,13 @@
           const res = await bridgeFetch('/start', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name: clean, content: generateTxt(), script }),
+            body: JSON.stringify({
+              name: clean,
+              content: (script === 'Contest_kuroo.py' && !cfg.MANUAL_KUROO_BLOCK)
+                ? generateTxt() + '\nMANUAL_KUROO_BLOCK = False\n'
+                : generateTxt(),
+              script
+            }),
           }, 5000);
           const data = await res.json();
           if (res.ok && data.ok) {
@@ -2639,6 +2709,13 @@
 
         // Effects
         document.getElementById('chkUkai').addEventListener('change', e => { cfg.CHECK_UKAI = e.target.checked; renderAll(); });
+        document.getElementById('chkManualKuroo').addEventListener('change', e => {
+          cfg.MANUAL_KUROO_BLOCK = e.target.checked;
+          if (cfg.MANUAL_KUROO_BLOCK && bridgeScripts.includes('Contest_kuroo.py')) {
+            document.getElementById('selBridgeScript').value = 'Contest_kuroo.py';
+          }
+          renderAll();
+        });
         document.getElementById('selUkaiMissing').addEventListener('change', e => { cfg.UKAI_MISSING = e.target.value; renderAll(); });
         document.getElementById('chkKogane').addEventListener('change', e => { cfg.KOGANE = e.target.checked; renderAll(); });
         document.getElementById('inpKoganeTurn').addEventListener('input', e => { cfg.KOGANE_TURN = Math.max(0, parseInt(e.target.value, 10) || 0); renderAll(); });
