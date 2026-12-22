@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Haikyu!! Fly High — Contest Bot Configurator v5</title>
+  <title>Haikyu!! Fly High — Contest Bot Configurator v5.1</title>
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -537,7 +537,7 @@
                   <input id="chkFutakuchi" type="checkbox" class="w-4 h-4 accent-[#ea6a1f]" />
                   <div>
                     <div class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                      <span data-i18n="lbl_futakuchi">Fenêtre Futakuchi (CC)</span>
+                      <span data-i18n="lbl_futakuchi">Fenêtre Futakuchi (CC / IT)</span>
                       <button type="button" class="help-tip" data-tip="tip_futakuchi">?</button>
                     </div>
                     <p data-i18n="desc_futakuchi" class="text-[11px] text-slate-500">Contre + spike manuel sur 1 tour.</p>
@@ -1226,7 +1226,7 @@
           lbl_aone: 'Vérifier effet Aone',
           desc_aone: 'Reset si 3 stacks absents.',
           lbl_aone_turn: 'Tour de contrôle',
-          lbl_futakuchi: 'Fenêtre Futakuchi (CC)',
+          lbl_futakuchi: 'Fenêtre Futakuchi (CC / IT)',
           desc_futakuchi: 'Contre + spike manuel sur 1 tour.',
           lbl_futakuchi_turn: 'Tour cible',
           lbl_aone_block: 'Aone fait le 1er contre',
@@ -1272,7 +1272,7 @@
           tip_sub_turn: 'Score à la FIN du point. Sans 1er point concédé : 1er point = Tour 1. Avec 1er point concédé : point concédé = Tour 0.',
           tip_ukai: 'Vérifie la présence du buff Coach Ukai sur Korai après le 1er service.',
           tip_kogane: 'Soit reset si absent au tour voulu, soit déclenche la vague choisie dès que l\'effet apparaît.',
-          tip_futakuchi: 'Passe en manuel sur le tour choisi pour faire le 1er contre (Futakuchi ou Aone) puis le spike de Futakuchi.',
+          tip_futakuchi: 'Sur le tour choisi (CC ou Infinite Trial), fait le 1er contre avec Futakuchi (ou Aone) puis le spike suivant avec Futakuchi.',
           tip_issues: 'En CC, un point normal = 2 spikes de Korai (1 en IT). Les spikes manquants s\'additionnent jusqu\'à la limite.',
           tip_nokorai: 'Vérifie la bannière « Spike Kill — KORAI HOSHIUMI » à chaque point hors Tanaka et 1er service.',
           hint_roles: 'Sélectionnez un rôle en bas puis cliquez sa carte sur le terrain.',
@@ -1417,7 +1417,7 @@
           lbl_aone: 'Check Aone Effect',
           desc_aone: 'Resets if 3 stacks are missing.',
           lbl_aone_turn: 'Check Turn',
-          lbl_futakuchi: 'Futakuchi Window (CC)',
+          lbl_futakuchi: 'Futakuchi Window (CC / IT)',
           desc_futakuchi: 'Manual block + spike on target turn.',
           lbl_futakuchi_turn: 'Target Turn',
           lbl_aone_block: 'Aone makes 1st block',
@@ -1463,7 +1463,7 @@
           tip_sub_turn: 'Score at the END of the point. Without Concede 1st Point: 1st point = Turn 1. With Concede 1st Point: conceded = Turn 0.',
           tip_ukai: 'Checks Coach Ukai\'s buff on Korai after the opening serve.',
           tip_kogane: 'Either resets if missing at KOGANE_TURN, or fires the selected substitution wave as soon as detected.',
-          tip_futakuchi: 'Switches to manual on the target turn so Futakuchi (or Aone) makes the 1st block then Futakuchi spikes.',
+          tip_futakuchi: 'On the target turn (CC or Infinite Trial), uses Futakuchi (or Aone) for the 1st block, then Futakuchi for the next spike.',
           tip_issues: 'In CC a normal point expects 2 Korai spikes (1 in IT). Missing spikes accumulate until the limit.',
           tip_nokorai: 'Checks the "Spike Kill — KORAI HOSHIUMI" banner on each point (excluding Tanaka and 1st serve).',
           hint_roles: 'Pick a role at the bottom, then click its card on the court.',
@@ -1834,9 +1834,7 @@
         if (!it && !cfg.CHECK_UKAI) {
           warns.push(isFr ? 'Coach Ukai désactivé en CC : vérifiez que votre compo fonctionne sans.' : 'Coach Ukai is OFF in CC: make sure your strategy works without it.');
         }
-        if (cfg.FUTAKUCHI && it) {
-          warns.push(isFr ? 'Futakuchi est ignoré en Infinite Trial.' : 'Futakuchi is ignored in Infinite Trial.');
-        } else if (cfg.FUTAKUCHI && cfg.FUTAKUCHI_TURN < firstTurn) {
+        if (cfg.FUTAKUCHI && cfg.FUTAKUCHI_TURN < firstTurn) {
           warns.push(isFr ? `FUTAKUCHI_TURN (${cfg.FUTAKUCHI_TURN}) < 1er tour (${firstTurn}).` : `FUTAKUCHI_TURN (${cfg.FUTAKUCHI_TURN}) < first turn (${firstTurn}).`);
         }
         if (cfg.KOGANE && cfg.KOGANE_UNLOCKS_SUB > 0 && (!cfg[`SUBS_${cfg.KOGANE_UNLOCKS_SUB}`].length)) {
@@ -1910,7 +1908,7 @@
             : `Point ${tScore}: Tanaka (#${cfg.TANAKA_SLOT}) spikes from rank ${cfg.TANAKA_TAKES_RALLY}${!it && cfg.TANAKA_ON_CUE ? ' (on cue)' : ''}.`
         });
 
-        if (cfg.FUTAKUCHI && !it) {
+        if (cfg.FUTAKUCHI) {
           steps.push({
             tag: `T${cfg.FUTAKUCHI_TURN}`,
             text: isFr
@@ -1955,8 +1953,8 @@
         { key: 'SPIKER_SLOT', i18n: 'role_spiker', badge: 'bg-[#ea6a1f] text-white', pos: 'WS' },
         { key: 'TANAKA_SLOT', i18n: 'role_tanaka', badge: 'bg-[#0f766e] text-white', pos: 'WS' },
         { key: 'BLOCKER_SLOT', i18n: 'role_blocker', badge: 'bg-[#1e293b] text-white', pos: 'MB' },
-        { key: 'FUTAKUCHI_SLOT', i18n: 'role_futakuchi', badge: 'bg-[#475569] text-white', pos: 'WS', cond: () => cfg.FUTAKUCHI && !isIT() },
-        { key: 'AONE_SLOT', i18n: 'role_aone', badge: 'bg-[#0369a1] text-white', pos: 'MB', cond: () => cfg.FUTAKUCHI && cfg.AONE_BLOCK && !isIT() },
+        { key: 'FUTAKUCHI_SLOT', i18n: 'role_futakuchi', badge: 'bg-[#475569] text-white', pos: 'WS', cond: () => cfg.FUTAKUCHI },
+        { key: 'AONE_SLOT', i18n: 'role_aone', badge: 'bg-[#0369a1] text-white', pos: 'MB', cond: () => cfg.FUTAKUCHI && cfg.AONE_BLOCK },
       ];
 
       function addSwapPair(benchSlot, courtSlot) {
@@ -2186,7 +2184,7 @@
         const txt = generateTxt();
         document.getElementById('txtPreviewCode').textContent = txt;
         document.getElementById('txtLineCount').textContent = `${txt.trim().split('\n').length} lines`;
-        document.getElementById('launchCmdPreview').textContent = `python ${cfg.MANUAL_KUROO_BLOCK && !isIT() ? 'Contest_kuroo.py' : 'Contest_stable.py'} ${sanitizeFilename(configName)}`;
+        document.getElementById('launchCmdPreview').textContent = `python ${(cfg.MANUAL_KUROO_BLOCK && !isIT()) || (cfg.FUTAKUCHI && isIT()) ? 'Contest_kuroo.py' : 'Contest_stable.py'} ${sanitizeFilename(configName)}`;
 
         document.getElementById('btnExportMinimal').className = exportMode === 'minimal'
           ? 'px-2 py-0.5 rounded text-[11px] font-bold bg-white text-slate-900 shadow-2xs transition'
@@ -2234,9 +2232,8 @@
         document.getElementById('selUkaiMissing').classList.toggle('opacity-50', !cfg.CHECK_UKAI);
         document.getElementById('koganeSubPanel').classList.toggle('hidden', !cfg.KOGANE);
         document.getElementById('aoneSubPanel').classList.toggle('hidden', !cfg.AONE);
-        document.getElementById('wrapFutakuchiCard').classList.toggle('opacity-50', it);
         document.getElementById('wrapKurooBlockCard').classList.toggle('opacity-50', it);
-        document.getElementById('futakuchiSubPanel').classList.toggle('hidden', !cfg.FUTAKUCHI || it);
+        document.getElementById('futakuchiSubPanel').classList.toggle('hidden', !cfg.FUTAKUCHI);
 
         document.getElementById('issueSubPanel').classList.toggle('hidden', !cfg.ENABLE_ISSUE_RESET);
         document.getElementById('wrapNoKoraiCard').classList.toggle('opacity-50', it);
@@ -3079,7 +3076,13 @@
         document.getElementById('selKoganeUnlocks').addEventListener('change', e => { cfg.KOGANE_UNLOCKS_SUB = Number(e.target.value) || 0; renderAll(); });
         document.getElementById('chkAone').addEventListener('change', e => { cfg.AONE = e.target.checked; renderAll(); });
         document.getElementById('inpAoneTurn').addEventListener('input', e => { cfg.AONE_TURN = Math.max(0, parseInt(e.target.value, 10) || 0); renderAll(); });
-        document.getElementById('chkFutakuchi').addEventListener('change', e => { cfg.FUTAKUCHI = e.target.checked; renderAll(); });
+        document.getElementById('chkFutakuchi').addEventListener('change', e => {
+          cfg.FUTAKUCHI = e.target.checked;
+          if (cfg.FUTAKUCHI && isIT() && bridgeScripts.includes('Contest_kuroo.py')) {
+            document.getElementById('selBridgeScript').value = 'Contest_kuroo.py';
+          }
+          renderAll();
+        });
         document.getElementById('inpFutakuchiTurn').addEventListener('input', e => { cfg.FUTAKUCHI_TURN = Math.max(0, parseInt(e.target.value, 10) || 0); renderAll(); });
         document.getElementById('chkAoneBlock').addEventListener('change', e => { cfg.AONE_BLOCK = e.target.checked; renderAll(); });
 
