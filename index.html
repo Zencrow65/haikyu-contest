@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Haikyu!! Fly High — Contest Bot Configurator v4</title>
+  <title>Haikyu!! Fly High — Contest Bot Configurator v5</title>
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -201,6 +201,9 @@
           <button id="btnPcScreenshots" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-slate-100 transition" data-i18n="pc_screens_btn">
             🖼️ Captures
           </button>
+          <button id="btnPcReplays" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-slate-100 transition" data-i18n="pc_replays_btn">
+            🎬 Replays
+          </button>
           <button id="btnPcDownloadLog" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-slate-100 transition" data-i18n="pc_dl_log">
             ⬇ log_detailled.txt
           </button>
@@ -368,6 +371,7 @@
             <button type="button" data-settings-tab="strategy" data-i18n="tab_strategy" class="settings-tab px-3.5 py-2 text-xs sm:text-sm font-bold border-b-2 transition">Stratégie &amp; Effets</button>
             <button type="button" data-settings-tab="filters" data-i18n="tab_filters" class="settings-tab px-3.5 py-2 text-xs sm:text-sm font-bold border-b-2 transition">Filtres d'abandon</button>
             <button type="button" data-settings-tab="advanced" data-i18n="tab_advanced" class="settings-tab px-3.5 py-2 text-xs sm:text-sm font-bold border-b-2 transition">PC &amp; Avancé</button>
+            <button type="button" data-settings-tab="stats" data-i18n="tab_stats" class="settings-tab px-3.5 py-2 text-xs sm:text-sm font-bold border-b-2 transition">Statistiques</button>
           </div>
           <!-- Drag & Drop Quick Import Trigger -->
           <div id="quickDropZone" class="mb-2 px-2.5 py-1 rounded-lg border border-dashed border-slate-300 bg-white text-[11px] text-slate-500 flex items-center gap-2 transition">
@@ -722,6 +726,14 @@
                 <input data-adv-bool="USE_DXCAM" type="checkbox" class="w-3.5 h-3.5 accent-[#ea6a1f]" />
                 <span>USE_DXCAM (GPU)</span>
               </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input data-adv-bool="UKAI_FAST_CHECK" type="checkbox" class="w-3.5 h-3.5 accent-[#ea6a1f]" />
+                <span>UKAI_FAST_CHECK</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input data-adv-bool="ENABLE_HUD_SCORE" type="checkbox" class="w-3.5 h-3.5 accent-[#ea6a1f]" />
+                <span>ENABLE_HUD_SCORE</span>
+              </label>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
               <div>
@@ -745,12 +757,101 @@
 
           <hr class="border-slate-200" />
 
+          <!-- Discord Webhook -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h3 data-i18n="adv_webhook_title" class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Webhook Discord (Alertes Record / Score)</h3>
+              <button id="btnTestWebhook" type="button" data-i18n="btn_test_webhook" class="px-2.5 py-1 rounded-lg bg-[#1b2532] hover:bg-slate-700 text-[11px] font-bold text-white transition">Tester Webhook</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div class="sm:col-span-2">
+                <label class="block text-[10px] font-mono text-slate-500 mb-1">DISCORD_WEBHOOK_URL</label>
+                <input id="inpWebhookUrl" type="url" placeholder="https://discord.com/api/webhooks/..." class="w-full rounded-lg bg-slate-50 border border-slate-300 px-2.5 py-1.5 font-mono text-xs text-slate-900" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-mono text-slate-500 mb-1">WEBHOOK_MIN_SCORE</label>
+                <input data-adv-num="WEBHOOK_MIN_SCORE" type="number" step="1000000" min="0" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-2 py-1.5 font-mono text-xs text-slate-900" />
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-700">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input data-adv-bool="WEBHOOK_ON_RECORD" type="checkbox" class="w-3.5 h-3.5 accent-[#ea6a1f]" />
+                <span data-i18n="lbl_wh_record">Alerter sur nouveau record</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input data-adv-bool="WEBHOOK_SEND_ALL_WINS" type="checkbox" class="w-3.5 h-3.5 accent-[#ea6a1f]" />
+                <span data-i18n="lbl_wh_all">Envoyer toutes les victoires</span>
+              </label>
+            </div>
+          </div>
+
+          <hr class="border-slate-200" />
+
+          <!-- Continuous 720p Video Recording -->
+          <div class="space-y-2.5">
+            <h3 data-i18n="adv_video_title" class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Enregistrement Vidéo 720p (replays/)</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
+              <label class="inline-flex items-center gap-2 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-bold text-slate-800 cursor-pointer">
+                <input data-adv-bool="ENABLE_VIDEO_RECORD" type="checkbox" class="w-4 h-4 accent-[#ea6a1f]" />
+                <span data-i18n="lbl_vid_enable">Activer replays 720p</span>
+              </label>
+              <div>
+                <label class="block text-[10px] font-mono text-slate-500 mb-1">VIDEO_MIN_SCORE</label>
+                <input data-adv-num="VIDEO_MIN_SCORE" type="number" step="1000000" min="0" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-2 py-1.5 font-mono text-xs text-slate-900" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-mono text-slate-500 mb-1">VIDEO_FPS</label>
+                <input data-adv-num="VIDEO_FPS" type="number" step="1" min="5" max="30" class="w-full rounded-lg bg-slate-50 border border-slate-300 px-2 py-1.5 font-mono text-xs text-slate-900" />
+              </div>
+            </div>
+            <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer">
+              <input data-adv-bool="VIDEO_KEEP_ON_RECORD" type="checkbox" class="w-3.5 h-3.5 accent-[#ea6a1f]" />
+              <span data-i18n="lbl_vid_record">Garder la vidéo sur nouveau record (même sous le seuil)</span>
+            </label>
+          </div>
+
+          <hr class="border-slate-200" />
+
           <div class="space-y-1.5">
             <div class="flex items-center justify-between gap-2">
               <h3 data-i18n="adv_extra_title" class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Clés supplémentaires (CONF_* / Overrides)</h3>
               <span data-i18n="adv_extra_sub" class="text-[11px] text-slate-400">Conservées à l'import d'un .txt</span>
             </div>
             <textarea id="inpExtraLines" rows="3" placeholder="CONF_MODE = 0.72&#10;TANAKA_AFTER_BAD_ALLIE = 1.8" class="w-full rounded-xl bg-slate-50 border border-slate-300 p-2.5 font-mono text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#ea6a1f]"></textarea>
+          </div>
+        </div>
+
+        <!-- TAB 4: SESSION STATISTICS DASHBOARD -->
+        <div id="panel_stats" class="hidden p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <h3 data-i18n="stats_heading" class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Tableau de bord de session</h3>
+              <select id="selStatsSession" class="rounded-lg bg-slate-50 border border-slate-300 px-2.5 py-1 font-mono text-[11px] font-semibold text-slate-800">
+                <option value="all">Toutes les sessions</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="btnRefreshStats" type="button" data-i18n="pc_refresh" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-[11px] font-semibold text-slate-700 transition">Actualiser</button>
+              <button id="btnClearStats" type="button" data-i18n="stats_clear" class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 border border-slate-300 hover:border-rose-300 text-[11px] font-semibold text-rose-600 transition">Effacer</button>
+            </div>
+          </div>
+
+          <div id="statsOfflineNotice" class="rounded-xl bg-slate-50 border border-slate-200 p-5 text-center text-xs text-slate-500" data-i18n="stats_offline">
+            Connectez le Bridge PC (Lancer_Bot.bat) pour consulter les statistiques en direct de vos runs.
+          </div>
+
+          <div id="statsContent" class="hidden space-y-4">
+            <div id="statsKpiGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2">
+              <h4 data-i18n="stats_reasons_title" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Répartition des fins de runs</h4>
+              <div id="statsReasonsBars" class="space-y-1.5 text-xs"></div>
+            </div>
+
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2">
+              <h4 data-i18n="stats_wins_title" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Dernières victoires</h4>
+              <div id="statsWinsTable" class="overflow-x-auto text-xs"></div>
+            </div>
           </div>
         </div>
       </section>
@@ -940,6 +1041,28 @@
     </div>
   </div>
 
+
+  <!-- =====================================================================
+       MODAL: 720P REPLAYS GALLERY (replays/)
+  ====================================================================== -->
+  <div id="replaysModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="w-full max-w-2xl max-h-[85vh] rounded-2xl bg-white border border-slate-200 shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-3">
+        <div>
+          <h2 data-i18n="pc_rep_title" class="text-base font-extrabold text-slate-900">Replays 720p enregistrés (replays/)</h2>
+          <p data-i18n="pc_rep_sub" class="text-xs text-slate-500">Runs conservées automatiquement au-dessus de votre seuil ou sur nouveau record.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnRefreshReplays" type="button" data-i18n="pc_refresh" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-semibold text-slate-700 transition">Actualiser</button>
+          <button id="btnCloseReplays" type="button" class="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+          </button>
+        </div>
+      </div>
+      <div id="replaysList" class="p-4 overflow-y-auto space-y-2 flex-1"></div>
+    </div>
+  </div>
+
   <!-- FLOATING TOOLTIP & TOASTS -->
   <div id="globalHelpTooltip" role="tooltip" class="hidden fixed z-[70] max-w-xs rounded-xl bg-[#1b2532] border border-slate-600 px-3 py-2 text-[11px] text-slate-100 leading-relaxed shadow-xl pointer-events-none"></div>
   <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
@@ -1027,8 +1150,20 @@
         KUROO_BLOCK_AUTO_DELAY: 0.25,
         KUROO_BLOCK_GUARD: 6.5,
         KUROO_POPUP_PER_TURN: 2,
-        CONF_NORMAL_POPUP: 0.70,
+        CONF_NORMAL_POPUP: 0.62,
         USE_DXCAM: true,
+
+        // v5 additions (Fast Ukai, HUD Score, Discord Webhook, 720p Video)
+        UKAI_FAST_CHECK: true,
+        ENABLE_HUD_SCORE: true,
+        DISCORD_WEBHOOK_URL: '',
+        WEBHOOK_MIN_SCORE: 30000000,
+        WEBHOOK_ON_RECORD: true,
+        WEBHOOK_SEND_ALL_WINS: false,
+        ENABLE_VIDEO_RECORD: false,
+        VIDEO_MIN_SCORE: 30000000,
+        VIDEO_KEEP_ON_RECORD: true,
+        VIDEO_FPS: 15,
       };
 
       const INSTALL_KEYS = ['ADB_FOLDER', 'WINDOW_TITLE', 'ADB_SERIAL', 'LANG', 'SHOW_TIMESTAMPS'];
@@ -1207,6 +1342,28 @@
           lbl_manual_kuroo: 'Contre manuel Kuroo (CC)',
           desc_manual_kuroo: 'Coupe l\'Auto avant l\'attaque adverse pour bloquer avec Kuroo, puis repasse aussitôt en Auto pour Korai.',
           tip_manual_kuroo: 'Recommandé avec Contest_kuroo.py : anticipe l\'attaque adverse (marqueurs NORMAL + ancres strategie.py), clique le contre de Kuroo puis rend la main à l\'Auto.',
+          pc_replays_btn: '🎬 Replays',
+          tab_stats: 'Statistiques',
+          adv_webhook_title: 'Webhook Discord (Alertes Record / Score)',
+          btn_test_webhook: 'Tester Webhook',
+          lbl_wh_record: 'Alerter sur nouveau record',
+          lbl_wh_all: 'Envoyer toutes les victoires',
+          adv_video_title: 'Enregistrement Vidéo 720p (replays/)',
+          lbl_vid_enable: 'Activer replays 720p',
+          lbl_vid_record: 'Garder la vidéo sur nouveau record (même sous le seuil)',
+          stats_heading: 'Tableau de bord de session',
+          stats_clear: 'Effacer',
+          stats_offline: 'Connectez le Bridge PC (Lancer_Bot.bat) pour consulter les statistiques en direct de vos runs.',
+          stats_reasons_title: 'Répartition des fins de runs',
+          stats_wins_title: 'Dernières victoires',
+          stats_empty: 'Aucune run enregistrée dans stats_history.json pour le moment.',
+          pc_rep_title: 'Replays 720p enregistrés (replays/)',
+          pc_rep_sub: 'Runs conservées automatiquement au-dessus de votre seuil ou sur nouveau record.',
+          pc_rep_empty: 'Aucun replay .mp4 enregistré pour le moment.',
+          btn_download_sm: 'Télécharger',
+          toast_wh_ok: 'Test Webhook envoyé sur Discord !',
+          toast_stats_cleared: 'Historique de statistiques effacé.',
+
 
 
         },
@@ -1376,6 +1533,28 @@
           lbl_manual_kuroo: 'Manual Kuroo Block (CC)',
           desc_manual_kuroo: 'Exits Auto before opponent attacks to block with Kuroo, then returns to Auto immediately for Korai.',
           tip_manual_kuroo: 'Use with Contest_kuroo.py: anticipates opponent attacks (NORMAL markers + strategie.py anchors), clicks Kuroo block, then hands back to Auto.',
+          pc_replays_btn: '🎬 Replays',
+          tab_stats: 'Statistics',
+          adv_webhook_title: 'Discord Webhook (Record / High Score Alerts)',
+          btn_test_webhook: 'Test Webhook',
+          lbl_wh_record: 'Alert on new personal best',
+          lbl_wh_all: 'Send every victory',
+          adv_video_title: '720p Video Recording (replays/)',
+          lbl_vid_enable: 'Enable 720p replays',
+          lbl_vid_record: 'Keep video on new personal best (even below threshold)',
+          stats_heading: 'Session Dashboard',
+          stats_clear: 'Clear',
+          stats_offline: 'Connect the PC Bridge (Lancer_Bot.bat) to view live statistics from your runs.',
+          stats_reasons_title: 'Run End Breakdown',
+          stats_wins_title: 'Recent Victories',
+          stats_empty: 'No runs recorded in stats_history.json yet.',
+          pc_rep_title: 'Saved 720p Replays (replays/)',
+          pc_rep_sub: 'Runs automatically kept when above your score threshold or on a new record.',
+          pc_rep_empty: 'No .mp4 replays saved yet.',
+          btn_download_sm: 'Download',
+          toast_wh_ok: 'Test Webhook sent to Discord!',
+          toast_stats_cleared: 'Statistics history cleared.',
+
 
 
         },
@@ -1503,7 +1682,8 @@
           { title: 'LINE-UP (STARTING SLOTS 1-6)', keys: ['SPIKER_SLOT', 'TANAKA_SLOT', 'BLOCKER_SLOT', 'FUTAKUCHI_SLOT', 'AONE_SLOT'] },
           { title: 'SUBSTITUTIONS (bench, slot)', keys: ['SUBS_1', 'SUBS_1_TURN', 'SUBS_2', 'SUBS_2_TURN', 'SUBS_3', 'SUBS_3_TURN', 'SUBS_4', 'SUBS_4_TURN'] },
           { title: 'FILTERS & RESETS', keys: ['ENABLE_ISSUE_RESET', 'ISSUE_LIMIT', 'NO_ABANDON_SCORE_CONTRE', 'ENABLE_NO_KORAI_RESET', 'NO_KORAI_LIMIT', 'NO_ABANDON_SCORE_KORAI', 'OPPONENT_POINTS_LIMIT', 'NO_ABANDON_SCORE_CONCEDE', 'RELAUNCH_EVERY_N_RESETS'] },
-          { title: 'TIMINGS & WATCHDOGS', keys: ['AFTER_POINT_DELAY', 'PLAY_STEP', 'FREEZE_TIMEOUT', 'BLOCK_FREEZE_TIMEOUT', 'NO_MATCH_LIMIT', 'STALL_TIMEOUT', 'CONTEST_CLOSED_HOUR', 'RESTART_ON_FREEZE', 'RESTART_ON_STUCK_LOADING', 'RESTART_ON_MATCH_ERROR', 'NARROW_SPIKE_SEARCH', 'USE_DXCAM', 'KUROO_BLOCK_AUTO_DELAY', 'KUROO_BLOCK_GUARD', 'KUROO_POPUP_PER_TURN', 'CONF_NORMAL_POPUP'] },
+          { title: 'TIMINGS & WATCHDOGS', keys: ['AFTER_POINT_DELAY', 'PLAY_STEP', 'FREEZE_TIMEOUT', 'BLOCK_FREEZE_TIMEOUT', 'NO_MATCH_LIMIT', 'STALL_TIMEOUT', 'CONTEST_CLOSED_HOUR', 'RESTART_ON_FREEZE', 'RESTART_ON_STUCK_LOADING', 'RESTART_ON_MATCH_ERROR', 'NARROW_SPIKE_SEARCH', 'USE_DXCAM', 'UKAI_FAST_CHECK', 'ENABLE_HUD_SCORE', 'KUROO_BLOCK_AUTO_DELAY', 'KUROO_BLOCK_GUARD', 'KUROO_POPUP_PER_TURN', 'CONF_NORMAL_POPUP'] },
+          { title: 'WEBHOOK & VIDEO REPLAYS', keys: ['DISCORD_WEBHOOK_URL', 'WEBHOOK_MIN_SCORE', 'WEBHOOK_ON_RECORD', 'WEBHOOK_SEND_ALL_WINS', 'ENABLE_VIDEO_RECORD', 'VIDEO_MIN_SCORE', 'VIDEO_KEEP_ON_RECORD', 'VIDEO_FPS'] },
         ];
         if (includeInstallInTxt) sections.unshift({ title: 'PC INSTALL & OUTPUT', keys: INSTALL_KEYS });
 
@@ -2023,7 +2203,7 @@
             ? 'settings-tab px-3.5 py-2 text-xs sm:text-sm font-bold border-b-2 border-[#ea6a1f] text-[#ea6a1f] transition'
             : 'settings-tab px-3.5 py-2 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition';
         });
-        ['strategy', 'filters', 'advanced'].forEach(tab => {
+        ['strategy', 'filters', 'advanced', 'stats'].forEach(tab => {
           document.getElementById(`panel_${tab}`).classList.toggle('hidden', tab !== activeSettingsTab);
         });
       }
@@ -2111,6 +2291,7 @@
 
         document.querySelectorAll('[data-adv-num]').forEach(el => { el.value = cfg[el.dataset.advNum]; });
         document.querySelectorAll('[data-adv-bool]').forEach(el => { el.checked = !!cfg[el.dataset.advBool]; });
+        document.getElementById('inpWebhookUrl').value = cfg.DISCORD_WEBHOOK_URL || '';
         document.getElementById('inpExtraLines').value = extraLinesText;
       }
 
@@ -2611,6 +2792,158 @@
         }
       }
 
+      function fmtNum(n) {
+        const v = Number(n || 0);
+        return v ? v.toLocaleString(activeLang === 'fr' ? 'fr-FR' : 'en-US') : '—';
+      }
+
+      function fmtDur(sec) {
+        const s = Math.max(0, Math.round(Number(sec || 0)));
+        if (!s) return '—';
+        return `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, '0')}s`;
+      }
+
+      let selectedStatsSession = '';
+
+      async function loadAndRenderStats() {
+        const notice = document.getElementById('statsOfflineNotice');
+        const content = document.getElementById('statsContent');
+        if (!bridgeOnline) {
+          notice.classList.remove('hidden');
+          content.classList.add('hidden');
+          return;
+        }
+        notice.classList.add('hidden');
+        content.classList.remove('hidden');
+        try {
+          const q = selectedStatsSession ? `?session=${encodeURIComponent(selectedStatsSession)}` : '';
+          const res = await bridgeFetch(`/stats${q}`, {}, 4000);
+          if (!res.ok) return;
+          const d = await res.json();
+          const sel = document.getElementById('selStatsSession');
+          const opts = [`<option value="all">${activeLang === 'fr' ? 'Toutes les sessions' : 'All sessions'} (${d.all_time.total_runs})</option>`];
+          (d.sessions || []).forEach(s => {
+            const dt = s.started_at ? new Date(s.started_at * 1000).toLocaleString() : s.session_id;
+            opts.push(`<option value="${escapeHtml(s.session_id)}">${escapeHtml(dt)} · ${s.victories}W/${s.runs}R</option>`);
+          });
+          sel.innerHTML = opts.join('');
+          sel.value = d.active_session || 'all';
+          selectedStatsSession = sel.value;
+
+          const s = d.summary || {};
+          const kpi = document.getElementById('statsKpiGrid');
+          if (!s.total_runs) {
+            kpi.innerHTML = `<div class="col-span-full rounded-xl bg-slate-50 border border-slate-200 p-5 text-center text-xs text-slate-500">${t('stats_empty')}</div>`;
+            document.getElementById('statsReasonsBars').innerHTML = '';
+            document.getElementById('statsWinsTable').innerHTML = '';
+            return;
+          }
+
+          const isFr = activeLang === 'fr';
+          const cards = [
+            { lbl: isFr ? 'Proc Coach Ukai' : 'Coach Ukai Rate', val: `${s.ukai_rate_pct}%`, sub: `${s.ukai_procs} / ${s.ukai_checked}` },
+            { lbl: isFr ? 'Score Moyen (Victoires)' : 'Avg Score (Wins)', val: fmtNum(s.avg_score), sub: `${isFr ? 'Record' : 'Best'}: ${fmtNum(s.best_score)}` },
+            { lbl: isFr ? 'Max Attaque Korai' : 'Best Korai Attack', val: s.best_korai_hit ? `+${fmtNum(s.best_korai_hit)}` : '—', sub: s.avg_korai_hit ? `${isFr ? 'Moy.' : 'Avg'}: +${fmtNum(s.avg_korai_hit)}` : '—' },
+            { lbl: isFr ? 'Moy. Blocks / Kuroo' : 'Avg Blocks / Kuroo', val: `${s.avg_blocks_deduced} / ${s.avg_kuroo_manual}`, sub: isFr ? 'déduits / manuels' : 'deduced / manual' },
+            { lbl: isFr ? 'Victoires' : 'Victories', val: `${s.victories} / ${s.total_runs}`, sub: `${s.win_rate_pct}% · ${s.avg_points} pts` },
+            { lbl: isFr ? 'Durée Moy. (Victoire)' : 'Avg Win Duration', val: fmtDur(s.avg_win_duration_s), sub: isFr ? 'par run complète' : 'per full run' },
+          ];
+          kpi.innerHTML = cards.map(c => `
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">${c.lbl}</div>
+              <div class="font-mono text-base font-extrabold text-slate-900 mt-1">${c.val}</div>
+              <div class="font-mono text-[10px] text-slate-500 mt-0.5">${c.sub}</div>
+            </div>
+          `).join('');
+
+          const reasons = Object.entries(s.reasons || {}).sort((a, b) => b[1] - a[1]);
+          document.getElementById('statsReasonsBars').innerHTML = reasons.map(([k, cnt]) => {
+            const pct = Math.round((100 * cnt) / s.total_runs);
+            const barCls = k === 'VICTOIRE' ? 'bg-emerald-500' : k === 'UKAI_ABSENT' ? 'bg-slate-400' : 'bg-[#ea6a1f]';
+            return `<div class="space-y-0.5">
+              <div class="flex justify-between font-mono text-[11px]">
+                <span class="font-bold text-slate-700">${escapeHtml(k)}</span>
+                <span class="text-slate-500">${cnt} (${pct}%)</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden">
+                <div class="h-full ${barCls}" style="width:${pct}%"></div>
+              </div>
+            </div>`;
+          }).join('');
+
+          const wins = d.recent_wins || [];
+          if (!wins.length) {
+            document.getElementById('statsWinsTable').innerHTML = `<div class="text-slate-400 italic">${isFr ? 'Aucune victoire sur cette sélection.' : 'No victories in this selection.'}</div>`;
+          } else {
+            document.getElementById('statsWinsTable').innerHTML = `
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 text-[10px] uppercase text-slate-500">
+                    <th class="py-1.5 pr-2">Date</th>
+                    <th class="py-1.5 pr-2">Score</th>
+                    <th class="py-1.5 pr-2">Max Korai</th>
+                    <th class="py-1.5 pr-2">Pts</th>
+                    <th class="py-1.5 pr-2">Blk/Kuroo</th>
+                    <th class="py-1.5">Media</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 font-mono text-[11px]">
+                  ${wins.map(w => `<tr>
+                    <td class="py-1.5 pr-2 text-slate-500 whitespace-nowrap">${w.ts ? new Date(w.ts * 1000).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) : '—'}</td>
+                    <td class="py-1.5 pr-2 font-bold text-slate-900">${fmtNum(w.final_score)}${w.is_record ? ' 🏆' : ''}</td>
+                    <td class="py-1.5 pr-2 text-emerald-700">${w.max_korai_hit ? '+' + fmtNum(w.max_korai_hit) : '—'}</td>
+                    <td class="py-1.5 pr-2">${w.points || 0}</td>
+                    <td class="py-1.5 pr-2">${w.blocks_deduced || 0} / ${w.kuroo_manual_blocks || 0}</td>
+                    <td class="py-1.5 whitespace-nowrap">
+                      ${w.screenshot ? `<a href="${bridgeUrl}/screenshots/${encodeURIComponent(w.screenshot)}" target="_blank" rel="noopener" class="text-[#0e7490] hover:underline mr-2">PNG</a>` : ''}
+                      ${w.replay ? `<a href="${bridgeUrl}/replays/${encodeURIComponent(w.replay)}" target="_blank" rel="noopener" class="text-[#ea6a1f] hover:underline font-bold">MP4</a>` : ''}
+                    </td>
+                  </tr>`).join('')}
+                </tbody>
+              </table>`;
+          }
+        } catch (e) {}
+      }
+
+      async function openReplaysModal() {
+        if (!bridgeOnline) return;
+        const list = document.getElementById('replaysList');
+        list.innerHTML = '<div class="text-xs text-slate-500 p-4 text-center">Loading...</div>';
+        document.getElementById('replaysModal').classList.remove('hidden');
+        try {
+          const res = await bridgeFetch('/replays', {}, 4000);
+          const data = await res.json();
+          const items = data.replays || [];
+          if (!items.length) {
+            list.innerHTML = `<div class="rounded-xl bg-slate-50 border border-slate-200 p-5 text-center text-xs text-slate-500">${t('pc_rep_empty')}</div>`;
+            return;
+          }
+          list.innerHTML = items.map(it => {
+            const url = `${bridgeUrl}/replays/${encodeURIComponent(it.filename)}`;
+            const mb = (it.size / (1024 * 1024)).toFixed(1);
+            return `<div class="rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-mono text-xs font-extrabold text-slate-900 truncate">🎬 ${escapeHtml(it.filename)}</div>
+                <div class="text-[10px] text-slate-400">${mb} MB · ${new Date(it.mtime * 1000).toLocaleString()}</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <a href="${url}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-[#1b2532] hover:bg-slate-700 text-[11px] font-bold text-white transition">${t('btn_download_sm')}</a>
+                <button type="button" data-rep-del="${escapeHtml(it.filename)}" class="px-2 py-1 rounded-lg bg-white hover:bg-rose-50 border border-slate-300 hover:border-rose-300 text-[11px] font-semibold text-rose-600 transition">${t('btn_delete')}</button>
+              </div>
+            </div>`;
+          }).join('');
+          list.querySelectorAll('[data-rep-del]').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const fn = btn.dataset.repDel;
+              const r = await bridgeFetch(`/replays/${encodeURIComponent(fn)}`, { method: 'DELETE' }, 4000);
+              if (r.ok) openReplaysModal();
+            });
+          });
+        } catch (e) {
+          list.innerHTML = '<div class="text-xs text-rose-600 p-4 text-center">Error loading replays.</div>';
+        }
+      }
+
       function handleFileUpload(file) {
         if (!file) return;
         const r = new FileReader();
@@ -2657,6 +2990,30 @@
         document.getElementById('btnPcScreenshots').addEventListener('click', openScreenshotsModal);
         document.getElementById('btnRefreshScreens').addEventListener('click', openScreenshotsModal);
         document.getElementById('btnCloseScreenshots').addEventListener('click', () => document.getElementById('screenshotsModal').classList.add('hidden'));
+        document.getElementById('btnPcReplays').addEventListener('click', openReplaysModal);
+        document.getElementById('btnRefreshReplays').addEventListener('click', openReplaysModal);
+        document.getElementById('btnCloseReplays').addEventListener('click', () => document.getElementById('replaysModal').classList.add('hidden'));
+        document.getElementById('inpWebhookUrl').addEventListener('input', e => { cfg.DISCORD_WEBHOOK_URL = e.target.value.trim(); renderAll(); });
+        document.getElementById('btnTestWebhook').addEventListener('click', async () => {
+          if (!bridgeOnline) { showToast(t('toast_bridge_fail'), 'info'); return; }
+          try {
+            const res = await bridgeFetch('/webhook/test', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ url: cfg.DISCORD_WEBHOOK_URL || '' }),
+            }, 10000);
+            const data = await res.json();
+            if (res.ok && data.ok) showToast(t('toast_wh_ok'), 'success');
+            else showToast(data.message || 'Webhook error', 'error');
+          } catch (e) { showToast(t('toast_bridge_fail'), 'error'); }
+        });
+        document.getElementById('selStatsSession').addEventListener('change', e => { selectedStatsSession = e.target.value; loadAndRenderStats(); });
+        document.getElementById('btnRefreshStats').addEventListener('click', loadAndRenderStats);
+        document.getElementById('btnClearStats').addEventListener('click', async () => {
+          if (!bridgeOnline) return;
+          const r = await bridgeFetch('/stats', { method: 'DELETE' }, 4000);
+          if (r.ok) { selectedStatsSession = ''; loadAndRenderStats(); showToast(t('toast_stats_cleared'), 'info'); }
+        });
         document.getElementById('btnPcDownloadLog').addEventListener('click', () => {
           window.open(`${bridgeUrl}/log_detailed`, '_blank', 'noopener');
         });
@@ -2678,7 +3035,7 @@
           btn.addEventListener('click', () => { cfg.GAME_MODE = btn.dataset.mode; renderAll(); });
         });
         document.querySelectorAll('.settings-tab').forEach(btn => {
-          btn.addEventListener('click', () => { activeSettingsTab = btn.dataset.settingsTab; renderSettingsTabs(); });
+          btn.addEventListener('click', () => { activeSettingsTab = btn.dataset.settingsTab; renderSettingsTabs(); if (activeSettingsTab === 'stats') loadAndRenderStats(); });
         });
 
         // Court controls
@@ -2821,7 +3178,7 @@
         document.getElementById('btnQuickImportFile').addEventListener('click', () => document.getElementById('hiddenFileInput').click());
         document.getElementById('modalDropZone').addEventListener('click', () => document.getElementById('modalFileInput').click());
 
-        ['savedModal', 'importModal', 'bridgeModal', 'pcConfigsModal', 'screenshotsModal'].forEach(id => {
+        ['savedModal', 'importModal', 'bridgeModal', 'pcConfigsModal', 'screenshotsModal', 'replaysModal'].forEach(id => {
           const m = document.getElementById(id);
           m.addEventListener('click', e => { if (e.target === m) m.classList.add('hidden'); });
         });
@@ -2832,6 +3189,7 @@
             document.getElementById('bridgeModal').classList.add('hidden');
             document.getElementById('pcConfigsModal').classList.add('hidden');
             document.getElementById('screenshotsModal').classList.add('hidden');
+            document.getElementById('replaysModal').classList.add('hidden');
           }
         });
       }
