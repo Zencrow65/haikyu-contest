@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Haikyu!! Fly High — Contest Bot Configurator v5.1</title>
+  <title>Haikyu!! Fly High — Contest Bot Configurator v6</title>
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -471,14 +471,14 @@
               </select>
             </div>
 
-            <!-- Manual Kuroo Block (Contest_kuroo.py) -->
+            <!-- Manual Kuroo Block (Unified v6) -->
             <div id="wrapKurooBlockCard" class="rounded-xl bg-slate-50 border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-3">
               <label class="flex items-center gap-2.5 cursor-pointer">
                 <input id="chkManualKuroo" type="checkbox" class="w-4 h-4 accent-[#ea6a1f]" />
                 <div>
                   <div class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
                     <span data-i18n="lbl_manual_kuroo">Contre manuel Kuroo (CC)</span>
-                    <span class="px-1.5 py-0.5 rounded bg-slate-200 font-mono text-[10px] font-bold text-slate-700">Contest_kuroo.py</span>
+                    <span class="px-1.5 py-0.5 rounded bg-orange-100 font-mono text-[10px] font-bold text-[#c2410c]">v6</span>
                     <button type="button" class="help-tip" data-tip="tip_manual_kuroo">?</button>
                   </div>
                   <p data-i18n="desc_manual_kuroo" class="text-[11px] text-slate-500">Coupe l'Auto avant l'attaque adverse pour bloquer avec Kuroo, puis repasse aussitôt en Auto pour Korai.</p>
@@ -1145,10 +1145,10 @@
         RESTART_ON_MATCH_ERROR: true,
         NARROW_SPIKE_SEARCH: true,
 
-        // Contest_kuroo.py additions
+        // Kuroo manual block & capture
         MANUAL_KUROO_BLOCK: false,
         KUROO_BLOCK_AUTO_DELAY: 0.25,
-        KUROO_BLOCK_GUARD: 6.5,
+        KUROO_BLOCK_GUARD: 5.5,
         KUROO_POPUP_PER_TURN: 2,
         CONF_NORMAL_POPUP: 0.62,
         USE_DXCAM: true,
@@ -1341,7 +1341,7 @@
           toast_logs_copied: 'Logs copiés !',
           lbl_manual_kuroo: 'Contre manuel Kuroo (CC)',
           desc_manual_kuroo: 'Coupe l\'Auto avant l\'attaque adverse pour bloquer avec Kuroo, puis repasse aussitôt en Auto pour Korai.',
-          tip_manual_kuroo: 'Recommandé avec Contest_kuroo.py : anticipe l\'attaque adverse (marqueurs NORMAL + ancres strategie.py), clique le contre de Kuroo puis rend la main à l\'Auto.',
+          tip_manual_kuroo: 'Anticipe l\'attaque adverse (ancres + NORMAL/PERFECT + annulation sur BAD adverse), clique le contre de Kuroo puis rend immédiatement la main à l\'Auto.',
           pc_replays_btn: '🎬 Replays',
           tab_stats: 'Statistiques',
           adv_webhook_title: 'Webhook Discord (Alertes Record / Score)',
@@ -1532,7 +1532,7 @@
           toast_logs_copied: 'Logs copied!',
           lbl_manual_kuroo: 'Manual Kuroo Block (CC)',
           desc_manual_kuroo: 'Exits Auto before opponent attacks to block with Kuroo, then returns to Auto immediately for Korai.',
-          tip_manual_kuroo: 'Use with Contest_kuroo.py: anticipates opponent attacks (NORMAL markers + strategie.py anchors), clicks Kuroo block, then hands back to Auto.',
+          tip_manual_kuroo: 'Anticipates opponent attacks (anchors + NORMAL/PERFECT + opponent BAD cancel), clicks Kuroo block, then hands back to Auto immediately.',
           pc_replays_btn: '🎬 Replays',
           tab_stats: 'Statistics',
           adv_webhook_title: 'Discord Webhook (Record / High Score Alerts)',
@@ -1687,7 +1687,7 @@
         ];
         if (includeInstallInTxt) sections.unshift({ title: 'PC INSTALL & OUTPUT', keys: INSTALL_KEYS });
 
-        const alwaysMinimal = new Set(['GAME_MODE', 'CONCEDE_FIRST_POINT', 'TANAKA_TAKES_RALLY', 'CHECK_UKAI', 'KOGANE', 'KOGANE_TURN', 'KOGANE_UNLOCKS_SUB', 'SPIKER_SLOT', 'TANAKA_SLOT', 'BLOCKER_SLOT', 'SUBS_1', 'SUBS_1_TURN', 'SUBS_2', 'SUBS_2_TURN', 'SUBS_3', 'SUBS_3_TURN', 'SUBS_4', 'SUBS_4_TURN']);
+        const alwaysMinimal = new Set(['GAME_MODE', 'CONCEDE_FIRST_POINT', 'TANAKA_TAKES_RALLY', 'CHECK_UKAI', 'MANUAL_KUROO_BLOCK', 'KOGANE', 'KOGANE_TURN', 'KOGANE_UNLOCKS_SUB', 'SPIKER_SLOT', 'TANAKA_SLOT', 'BLOCKER_SLOT', 'SUBS_1', 'SUBS_1_TURN', 'SUBS_2', 'SUBS_2_TURN', 'SUBS_3', 'SUBS_3_TURN', 'SUBS_4', 'SUBS_4_TURN']);
         if (includeInstallInTxt) INSTALL_KEYS.forEach(k => alwaysMinimal.add(k));
 
         sections.forEach(sec => {
@@ -2184,7 +2184,7 @@
         const txt = generateTxt();
         document.getElementById('txtPreviewCode').textContent = txt;
         document.getElementById('txtLineCount').textContent = `${txt.trim().split('\n').length} lines`;
-        document.getElementById('launchCmdPreview').textContent = `python ${(cfg.MANUAL_KUROO_BLOCK && !isIT()) || (cfg.FUTAKUCHI && isIT()) ? 'Contest_kuroo.py' : 'Contest_stable.py'} ${sanitizeFilename(configName)}`;
+        document.getElementById('launchCmdPreview').textContent = `python Contest_stable.py ${sanitizeFilename(configName)}`;
 
         document.getElementById('btnExportMinimal').className = exportMode === 'minimal'
           ? 'px-2 py-0.5 rounded text-[11px] font-bold bg-white text-slate-900 shadow-2xs transition'
@@ -2586,9 +2586,7 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               name: clean,
-              content: (script === 'Contest_kuroo.py' && !cfg.MANUAL_KUROO_BLOCK)
-                ? generateTxt() + '\nMANUAL_KUROO_BLOCK = False\n'
-                : generateTxt(),
+              content: generateTxt(),
               script
             }),
           }, 5000);
@@ -3063,26 +3061,14 @@
 
         // Effects
         document.getElementById('chkUkai').addEventListener('change', e => { cfg.CHECK_UKAI = e.target.checked; renderAll(); });
-        document.getElementById('chkManualKuroo').addEventListener('change', e => {
-          cfg.MANUAL_KUROO_BLOCK = e.target.checked;
-          if (cfg.MANUAL_KUROO_BLOCK && bridgeScripts.includes('Contest_kuroo.py')) {
-            document.getElementById('selBridgeScript').value = 'Contest_kuroo.py';
-          }
-          renderAll();
-        });
+        document.getElementById('chkManualKuroo').addEventListener('change', e => { cfg.MANUAL_KUROO_BLOCK = e.target.checked; renderAll(); });
         document.getElementById('selUkaiMissing').addEventListener('change', e => { cfg.UKAI_MISSING = e.target.value; renderAll(); });
         document.getElementById('chkKogane').addEventListener('change', e => { cfg.KOGANE = e.target.checked; renderAll(); });
         document.getElementById('inpKoganeTurn').addEventListener('input', e => { cfg.KOGANE_TURN = Math.max(0, parseInt(e.target.value, 10) || 0); renderAll(); });
         document.getElementById('selKoganeUnlocks').addEventListener('change', e => { cfg.KOGANE_UNLOCKS_SUB = Number(e.target.value) || 0; renderAll(); });
         document.getElementById('chkAone').addEventListener('change', e => { cfg.AONE = e.target.checked; renderAll(); });
         document.getElementById('inpAoneTurn').addEventListener('input', e => { cfg.AONE_TURN = Math.max(0, parseInt(e.target.value, 10) || 0); renderAll(); });
-        document.getElementById('chkFutakuchi').addEventListener('change', e => {
-          cfg.FUTAKUCHI = e.target.checked;
-          if (cfg.FUTAKUCHI && isIT() && bridgeScripts.includes('Contest_kuroo.py')) {
-            document.getElementById('selBridgeScript').value = 'Contest_kuroo.py';
-          }
-          renderAll();
-        });
+        document.getElementById('chkFutakuchi').addEventListener('change', e => { cfg.FUTAKUCHI = e.target.checked; renderAll(); });
         document.getElementById('inpFutakuchiTurn').addEventListener('input', e => { cfg.FUTAKUCHI_TURN = Math.max(0, parseInt(e.target.value, 10) || 0); renderAll(); });
         document.getElementById('chkAoneBlock').addEventListener('change', e => { cfg.AONE_BLOCK = e.target.checked; renderAll(); });
 
