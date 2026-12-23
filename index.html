@@ -101,7 +101,7 @@
         <span class="font-bold" data-i18n="update_avail">Mise à jour disponible :</span>
         <span id="updateVersionText" class="font-mono font-extrabold"></span>
         <span id="updateNotesText" class="opacity-95"></span>
-        <span class="opacity-80 hidden md:inline" data-i18n="update_bat_hint">Ou lancez Mettre_a_jour.bat dans votre dossier.</span>
+        <span class="opacity-80 hidden md:inline" data-i18n="update_bat_hint">Ou lancez update.bat dans votre dossier.</span>
       </div>
       <div class="flex items-center gap-2">
         <a id="btnUpdateDownload" href="#" target="_blank" rel="noopener" class="px-3.5 py-1.5 rounded-lg bg-white text-[#c2410c] hover:bg-orange-50 text-xs font-extrabold shadow-xs transition" data-i18n="update_btn">Télécharger le pack PC</a>
@@ -679,7 +679,7 @@
           </div>
 
           <div id="statsOfflineNotice" class="rounded-xl ui-subtle border p-5 text-center text-xs ui-faint" data-i18n="stats_offline">
-            Connectez le Bridge PC (Lancer_Bot.bat) pour consulter les statistiques en direct de vos runs.
+            Connectez le Bridge PC (start.bat) pour consulter les statistiques en direct de vos runs.
           </div>
 
           <div id="statsContent" class="hidden space-y-4">
@@ -829,14 +829,14 @@
         <div class="rounded-xl ui-subtle border p-3.5 flex flex-wrap items-center justify-between gap-3">
           <div class="min-w-0">
             <div class="text-xs font-extrabold ui-text">Pack PC complet <span id="bridgeModalLatestVer" class="font-mono text-[#ea6a1f]">v6.1</span></div>
-            <div class="text-[11px] ui-faint mt-0.5" data-i18n="br_dl_sub">Contient Contest_stable.py, bridge.py, Lancer_Bot.bat et Mettre_a_jour.bat.</div>
+            <div class="text-[11px] ui-faint mt-0.5" data-i18n="br_dl_sub">Contient Contest_stable.py, bridge.py, start.bat et update.bat.</div>
           </div>
           <a id="btnBridgeDownloadPack" href="https://github.com/zencrow65/haikyu-contest/releases/latest" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl bg-[#ea6a1f] hover:bg-[#f97316] text-xs font-extrabold text-white shadow transition shrink-0" data-i18n="br_dl_pack">⬇ Télécharger le pack PC</a>
         </div>
 
         <ol class="list-decimal list-inside space-y-1.5 leading-relaxed">
-          <li data-i18n="br_step1">Placez bridge.py et Lancer_Bot.bat dans le même dossier que Contest_stable.py.</li>
-          <li data-i18n="br_step2">Double-cliquez sur Lancer_Bot.bat (laissez la petite fenêtre ouverte).</li>
+          <li data-i18n="br_step1">Placez bridge.py et start.bat dans le même dossier que Contest_stable.py.</li>
+          <li data-i18n="br_step2">Double-cliquez sur start.bat (laissez la petite fenêtre ouverte).</li>
           <li data-i18n="br_step3">Ce site passe automatiquement au vert et débloque les boutons Lancer / Arrêter / Auto-détecter.</li>
         </ol>
         <div class="pt-2 border-t ui-border space-y-1.5">
@@ -867,7 +867,7 @@
             <li data-i18n="help_p1">Python 3.10 à 3.12 (64-bit) avec « Add python.exe to PATH » coché.</li>
             <li data-i18n="help_p2">LDPlayer en résolution exacte 1280 × 720 (mode paysage) avec Débogage ADB activé.</li>
             <li data-i18n="help_p3">Modules conseillés : opencv-python, numpy, Pillow, pyautogui, pyscreeze et dxcam (capture GPU ~2 ms).</li>
-            <li data-i18n="help_p4">Mise à jour facile : double-cliquez sur Mettre_a_jour.bat (vos configs, logs et captures perso sont préservés).</li>
+            <li data-i18n="help_p4">Mise à jour facile : double-cliquez sur update.bat (vos configs, logs et captures perso sont préservés).</li>
           </ul>
         </div>
 
