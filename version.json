@@ -1,0 +1,9 @@
+{
+  "version": "6.1",
+  "bridge_version": "1.5",
+  "released_at": "2026-12-23",
+  "download_url": "https://github.com/zencrow65/haikyu-contest/releases/latest/download/Haikyu_Bot_v6_1_PC_Pack.zip",
+  "release_page": "https://github.com/zencrow65/haikyu-contest/releases/latest",
+  "notes_fr": "Scores reels complets (9 chiffres), Webhook Discord FR/EN, diagnostic PC 1-clic, comparateur d'equipes + courbes Stats, et Mettre_a_jour.bat.",
+  "notes_en": "Full real scores (9 digits), FR/EN Discord Webhook, 1-click PC diagnostic, team comparator + Stats charts, and Mettre_a_jour.bat updater."
+}

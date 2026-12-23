@@ -1,0 +1,299 @@
+/* Haikyu!! Fly High — Contest Bot Configurator v6.1
+ * In-Game Team Lineup Aesthetic + Light / Dark Theme
+ */
+
+:root {
+  --bg-page: #edf2f7;
+  --bg-card: #ffffff;
+  --bg-subtle: #f8fafc;
+  --bg-toolbar: #faf5e8;
+  --border-main: #dbe3ee;
+  --border-toolbar: #e3d5b7;
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --text-faint: #64748b;
+  --input-bg: #ffffff;
+  --input-border: #cbd5e1;
+  --code-bg: #151f2c;
+  --code-text: #e2e8f0;
+  --accent: #ea6a1f;
+  --accent-hover: #f97316;
+  --teal: #0e7490;
+  --court-wall-top: #1c6e7f;
+  --court-wall-mid: #288fa3;
+  --court-wall-bot: #31a5b9;
+  --wood-top: #f2d59f;
+  --wood-mid: #e8c27f;
+  --wood-bot: #dfaf63;
+  --hex-outer: #d7c7a3;
+  --hex-inner-top: #ffffff;
+  --hex-inner-bot: #f5efe2;
+}
+
+html.dark {
+  --bg-page: #0b111b;
+  --bg-card: #131c2b;
+  --bg-subtle: #1a2538;
+  --bg-toolbar: #162030;
+  --border-main: #27354d;
+  --border-toolbar: #2a3a54;
+  --text-main: #f1f5f9;
+  --text-muted: #cbd5e1;
+  --text-faint: #94a3b8;
+  --input-bg: #0f1725;
+  --input-border: #334663;
+  --code-bg: #080d15;
+  --code-text: #e2e8f0;
+  --court-wall-top: #124854;
+  --court-wall-mid: #1a6372;
+  --court-wall-bot: #1f7485;
+  --wood-top: #b6935c;
+  --wood-mid: #9d7a46;
+  --wood-bot: #8a6736;
+  --hex-outer: #475569;
+  --hex-inner-top: #1f2b3e;
+  --hex-inner-bot: #162030;
+}
+
+body {
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Theme-aware surfaces */
+.ui-card {
+  background-color: var(--bg-card);
+  border-color: var(--border-main);
+}
+.ui-subtle {
+  background-color: var(--bg-subtle);
+  border-color: var(--border-main);
+}
+.ui-toolbar {
+  background-color: var(--bg-toolbar);
+  border-color: var(--border-toolbar);
+}
+.ui-text { color: var(--text-main); }
+.ui-muted { color: var(--text-muted); }
+.ui-faint { color: var(--text-faint); }
+.ui-border { border-color: var(--border-main); }
+
+.ui-input {
+  background-color: var(--input-bg);
+  border: 1px solid var(--input-border);
+  color: var(--text-main);
+}
+.ui-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(234, 106, 31, 0.22);
+}
+
+/* Dark-mode safe overrides for nested Tailwind utilities */
+html.dark .dm-hover:hover {
+  background-color: #24334b !important;
+}
+html.dark .bg-white { background-color: var(--bg-card); }
+html.dark .bg-slate-50,
+html.dark .bg-slate-50\/70 { background-color: var(--bg-subtle); }
+html.dark .bg-slate-100 { background-color: #1e2c42; }
+html.dark .bg-slate-200,
+html.dark .bg-slate-200\/80 { background-color: #263650; }
+html.dark .border-slate-200,
+html.dark .border-slate-300 { border-color: var(--border-main); }
+html.dark .text-slate-900,
+html.dark .text-slate-800 { color: #f1f5f9; }
+html.dark .text-slate-700 { color: #cbd5e1; }
+html.dark .text-slate-600 { color: #94a3b8; }
+html.dark .text-slate-500 { color: #94a3b8; }
+html.dark .text-slate-400 { color: #7c90ad; }
+html.dark .hover\:bg-slate-100:hover,
+html.dark .hover\:bg-slate-200:hover { background-color: #283a56; }
+html.dark .bg-amber-50 { background-color: rgba(180, 83, 9, 0.2); }
+html.dark .border-amber-200 { border-color: rgba(245, 158, 11, 0.4); }
+html.dark .text-amber-900 { color: #fde68a; }
+html.dark .bg-emerald-50 { background-color: rgba(16, 185, 129, 0.16); }
+html.dark .border-emerald-200 { border-color: rgba(16, 185, 129, 0.38); }
+html.dark .text-emerald-800,
+html.dark .text-emerald-700 { color: #6ee7b7; }
+html.dark .bg-emerald-100 { background-color: rgba(16, 185, 129, 0.22); }
+html.dark .bg-amber-100 { background-color: rgba(245, 158, 11, 0.22); }
+html.dark .bg-orange-100 { background-color: rgba(234, 106, 31, 0.24); }
+
+/* =========================================================================
+ * IN-GAME TEAM LINEUP GYMNASIUM & COURT
+ * ========================================================================= */
+.game-arena-bg {
+  background: linear-gradient(180deg, var(--court-wall-top) 0%, var(--court-wall-mid) 36%, var(--court-wall-bot) 100%);
+  position: relative;
+}
+
+.game-arena-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.14), transparent 62%);
+  pointer-events: none;
+}
+
+.game-wood-floor {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.05) 0px,
+      rgba(255, 255, 255, 0.05) 26px,
+      rgba(120, 74, 20, 0.055) 26px,
+      rgba(120, 74, 20, 0.055) 52px
+    ),
+    linear-gradient(180deg, var(--wood-top) 0%, var(--wood-mid) 52%, var(--wood-bot) 100%);
+  box-shadow: inset 0 2px 24px rgba(15, 23, 42, 0.16);
+}
+
+/* Hexagonal / Chamfered In-Game Player Card */
+.hex-card-shell {
+  position: relative;
+  padding: 3px;
+  background: linear-gradient(160deg, #ffffff 0%, var(--hex-outer) 55%, #b48a54 100%);
+  clip-path: polygon(50% 0%, 100% 9%, 100% 91%, 50% 100%, 0% 91%, 0% 9%);
+  filter: drop-shadow(0 8px 14px rgba(15, 23, 42, 0.28));
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.hex-card-shell:hover {
+  transform: translateY(-3px);
+  filter: drop-shadow(0 12px 18px rgba(15, 23, 42, 0.36));
+}
+
+.hex-card-shell.card-targetable {
+  background: linear-gradient(160deg, #fed7aa 0%, #ea6a1f 55%, #c2410c 100%);
+  filter: drop-shadow(0 0 12px rgba(234, 106, 31, 0.65));
+}
+
+.hex-card-shell.drag-over {
+  background: linear-gradient(160deg, #a5f3fc 0%, #0891b2 55%, #155e75 100%);
+  transform: scale(1.04);
+}
+
+.hex-card-inner {
+  width: 100%;
+  min-height: 132px;
+  background: linear-gradient(180deg, var(--hex-inner-top) 0%, var(--hex-inner-bot) 100%);
+  clip-path: polygon(50% 0%, 100% 9%, 100% 91%, 50% 100%, 0% 91%, 0% 9%);
+  padding: 16px 10px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+}
+
+.hex-card-inner::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 36px;
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.14), transparent);
+  pointer-events: none;
+}
+
+.hex-card-inner.is-libero::before {
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.22), transparent);
+}
+
+.hex-card-inner.has-spiker::before {
+  background: linear-gradient(180deg, rgba(234, 106, 31, 0.24), transparent);
+}
+
+.hex-card-inner.has-blocker::before {
+  background: linear-gradient(180deg, rgba(30, 64, 175, 0.22), transparent);
+}
+
+.hex-card-inner.has-tanaka::before {
+  background: linear-gradient(180deg, rgba(15, 118, 110, 0.24), transparent);
+}
+
+/* Circular Bench Player Chip (Right Column) */
+.bench-circle-chip {
+  transition: transform 0.14s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+.bench-circle-chip:hover {
+  transform: translateX(-2px);
+}
+
+.bench-avatar-ring {
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2.5px solid #94a3b8;
+  background: radial-gradient(circle at 35% 30%, #334155 0%, #0f172a 100%);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+  flex-shrink: 0;
+}
+
+.bench-circle-chip.is-picked .bench-avatar-ring {
+  border-color: #ffffff;
+  background: #ffffff;
+  color: #ea6a1f;
+}
+
+/* Help tooltip badge */
+.help-tip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #e2e8f0;
+  border: 1px solid #cbd5e1;
+  color: #475569;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: help;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+}
+
+html.dark .help-tip {
+  background: #24334b;
+  border-color: #3a4f70;
+  color: #cbd5e1;
+}
+
+.help-tip:hover,
+.help-tip:focus {
+  background: #ffedd5;
+  border-color: #fb923c;
+  color: #c2410c;
+  outline: none;
+}
+
+.drop-active {
+  border-color: #0e7490 !important;
+  background-color: rgba(14, 116, 144, 0.12) !important;
+}
+
+/* Chart SVG styling */
+.stat-chart-svg text {
+  font-family: 'JetBrains Mono', monospace;
+  fill: var(--text-faint);
+}
+.stat-chart-svg .grid-line {
+  stroke: var(--border-main);
+  stroke-dasharray: 3 3;
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #64748b; border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #475569; }
