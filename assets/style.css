@@ -122,6 +122,28 @@ html.dark .bg-emerald-100 { background-color: rgba(16, 185, 129, 0.22); }
 html.dark .bg-amber-100 { background-color: rgba(245, 158, 11, 0.22); }
 html.dark .bg-orange-100 { background-color: rgba(234, 106, 31, 0.24); }
 
+/* Fix Rotation buttons contrast in Dark Mode */
+html.dark #btnRotateStep,
+html.dark #btnRotateReset {
+  background-color: rgba(15, 23, 42, 0.88);
+  border-color: #334663;
+  color: #f1f5f9;
+}
+html.dark #btnRotateStep:hover,
+html.dark #btnRotateReset:hover {
+  background-color: #1e2c42;
+  border-color: var(--accent);
+}
+html.dark #btnRotateStep svg {
+  color: #fb923c;
+}
+html.dark #rotBadge {
+  background-color: #24334b;
+  border-color: #3a4f70;
+  color: #fed7aa;
+}
+
+
 /* =========================================================================
  * IN-GAME TEAM LINEUP GYMNASIUM & COURT
  * ========================================================================= */
