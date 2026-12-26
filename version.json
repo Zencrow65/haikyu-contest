@@ -2,7 +2,7 @@
   "version": "6.1.1",
   "bridge_version": "1.5",
   "released_at": "2026-12-26",
-  "download_url": "https://github.com/zencrow65/haikyu-contest/releases/latest/download/Haikyu_Bot_v6_1_PC_Pack.zip",
+  "download_url": "https://github.com/zencrow65/haikyu-contest/releases/latest/download/Haikyu_Bot_v6_1_1_PC_Pack.zip",
   "release_page": "https://github.com/zencrow65/haikyu-contest/releases/latest",
   "notes_fr": "Correctif v6.1.1 : declenchement des changements au tour 2 (SUBS_2_TURN = 2) avec TANAKA_ON_SECOND_POINT = True, plus installation auto de dxcam dans start.bat.",
   "notes_en": "Fix v6.1.1: trigger turn-2 substitutions (SUBS_2_TURN = 2) on time when TANAKA_ON_SECOND_POINT = True, plus automatic dxcam install in start.bat."
