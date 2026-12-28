@@ -583,12 +583,13 @@
     }
 
     const tScore = (!cfg.CONCEDE_FIRST_POINT && cfg.TANAKA_ON_SECOND_POINT) ? 2 : 1;
+    const directManual = !it && cfg.CONCEDE_FIRST_POINT && cfg.TANAKA_TAKES_RALLY <= 1;
     steps.push({
       tag: 'Tanaka',
       accent: true,
       text: isFr
-        ? `Point ${tScore} : Tanaka (#${cfg.TANAKA_SLOT}) frappe dès le rang ${cfg.TANAKA_TAKES_RALLY}${!it && cfg.TANAKA_ON_CUE ? ' (sur signal)' : ''}.`
-        : `Point ${tScore}: Tanaka (#${cfg.TANAKA_SLOT}) spikes from rank ${cfg.TANAKA_TAKES_RALLY}${!it && cfg.TANAKA_ON_CUE ? ' (on cue)' : ''}.`,
+        ? `Point ${tScore} : Tanaka (#${cfg.TANAKA_SLOT}) frappe dès le rang ${cfg.TANAKA_TAKES_RALLY}${directManual ? ' (main immédiate sur service adverse)' : (!it && cfg.TANAKA_ON_CUE ? ' (sur signal)' : '')}.`
+        : `Point ${tScore}: Tanaka (#${cfg.TANAKA_SLOT}) spikes from rank ${cfg.TANAKA_TAKES_RALLY}${directManual ? ' (immediate manual on opponent serve)' : (!it && cfg.TANAKA_ON_CUE ? ' (on cue)' : '')}.`,
     });
 
     if (cfg.FUTAKUCHI) {
@@ -2036,7 +2037,17 @@
 
     document.getElementById('chkConcedeFirst').addEventListener('change', e => {
       cfg.CONCEDE_FIRST_POINT = e.target.checked;
-      if (cfg.CONCEDE_FIRST_POINT) cfg.TANAKA_ON_SECOND_POINT = false;
+      if (cfg.CONCEDE_FIRST_POINT) {
+        cfg.TANAKA_ON_SECOND_POINT = false;
+        const anyAtZero = [1, 2, 3, 4].some(w => cfg[`SUBS_${w}`].length && cfg[`SUBS_${w}_TURN`] === 0);
+        if (!anyAtZero && cfg.SUBS_1_TURN === 1) {
+          cfg.SUBS_1_TURN = 0;
+        }
+      } else {
+        for (let w = 1; w <= 4; w++) {
+          if (cfg[`SUBS_${w}_TURN`] === 0) cfg[`SUBS_${w}_TURN`] = 1;
+        }
+      }
       syncInputsFromState(); renderAll();
     });
     document.getElementById('chkTanakaSecond').addEventListener('change', e => { cfg.TANAKA_ON_SECOND_POINT = e.target.checked; renderAll(); });
