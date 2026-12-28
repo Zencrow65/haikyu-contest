@@ -1,9 +1,9 @@
 {
-  "version": "6.1.1",
-  "bridge_version": "1.5",
-  "released_at": "2026-12-26",
-  "download_url": "https://github.com/zencrow65/haikyu-contest/releases/latest/download/Haikyu_Bot_v6_1_1_PC_Pack.zip",
+  "version": "6.2",
+  "bridge_version": "1.6",
+  "released_at": "2026-12-28",
+  "download_url": "https://github.com/zencrow65/haikyu-contest/releases/latest/download/Haikyu_Bot_v6_2_PC_Pack.zip",
   "release_page": "https://github.com/zencrow65/haikyu-contest/releases/latest",
-  "notes_fr": "Correctif v6.1.1 : declenchement des changements au tour 2 (SUBS_2_TURN = 2) avec TANAKA_ON_SECOND_POINT = True, plus installation auto de dxcam dans start.bat.",
-  "notes_en": "Fix v6.1.1: trigger turn-2 substitutions (SUBS_2_TURN = 2) on time when TANAKA_ON_SECOND_POINT = True, plus automatic dxcam install in start.bat."
+  "notes_fr": "Futakuchi + Aone v2 (1 ou 2 attaques, bloc Auto en CC), pre-check LDPlayer, MAJ 1-clic depuis le site, Webhooks Club/Perso + bilan & Watchdog, et nettoyage auto captures/replays.",
+  "notes_en": "Futakuchi + Aone v2 (1 or 2 spikes, Auto block in CC), LDPlayer pre-check, 1-click web updater, Club/Personal Webhooks + summary & Watchdog, and screenshot/replay cleanup."
 }

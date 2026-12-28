@@ -1,4 +1,4 @@
-/* Haikyu!! Fly High — Contest Bot Configurator v6.1 (Main Application Logic) */
+/* Haikyu!! Fly High — Contest Bot Configurator v6.2 (Main Application Logic) */
 (function () {
   'use strict';
 
@@ -27,7 +27,10 @@
 
     FUTAKUCHI: false,
     FUTAKUCHI_TURN: 1,
-    AONE_BLOCK: false,
+    FUTAKUCHI_BLOCK: false,
+    FUTAKUCHI_ATTACKS: 1,
+    FUTAKUCHI_SECOND_MODE: 'same_point',
+    FUTAKUCHI_TURN_2: 2,
 
     CHECK_UKAI: true,
     UKAI_MISSING: 'reset',
@@ -86,15 +89,26 @@
 
     UKAI_FAST_CHECK: true,
     ENABLE_HUD_SCORE: true,
+    PLAYER_NAME: '',
+    WEBHOOK_CLUB_ENABLED: false,
+    WEBHOOK_PERSONAL_ENABLED: false,
     DISCORD_WEBHOOK_URL: '',
     WEBHOOK_LANG: 'fr',
     WEBHOOK_MIN_SCORE: 300000000,
     WEBHOOK_ON_RECORD: true,
     WEBHOOK_SEND_ALL_WINS: false,
+    WEBHOOK_SESSION_SUMMARY: true,
+    WEBHOOK_WATCHDOG_ALERT: true,
+    WEBHOOK_WATCHDOG_FREEZE_STREAK: 2,
+    SCREENSHOT_OVERLAY: true,
+    SCREENSHOT_MIN_SCORE: 0,
+    SCREENSHOT_KEEP_ON_RECORD: true,
+    MAX_SCREENSHOTS: 0,
     ENABLE_VIDEO_RECORD: false,
     VIDEO_MIN_SCORE: 300000000,
     VIDEO_KEEP_ON_RECORD: true,
     VIDEO_FPS: 15,
+    MAX_REPLAYS: 0,
   };
 
   const INSTALL_KEYS = ['ADB_FOLDER', 'WINDOW_TITLE', 'ADB_SERIAL', 'LANG', 'SHOW_TIMESTAMPS'];
@@ -111,7 +125,7 @@
     { key: 'TANAKA_SLOT', i18n: 'role_tanaka', badge: 'bg-[#0f766e] text-white', pos: 'WS', cardCls: 'has-tanaka' },
     { key: 'BLOCKER_SLOT', i18n: 'role_blocker', badge: 'bg-[#1e3a8a] text-white', pos: 'MB', cardCls: 'has-blocker' },
     { key: 'FUTAKUCHI_SLOT', i18n: 'role_futakuchi', badge: 'bg-[#475569] text-white', pos: 'WS', cardCls: '', cond: () => cfg.FUTAKUCHI },
-    { key: 'AONE_SLOT', i18n: 'role_aone', badge: 'bg-[#0369a1] text-white', pos: 'MB', cardCls: '', cond: () => cfg.FUTAKUCHI && cfg.AONE_BLOCK },
+    { key: 'AONE_SLOT', i18n: 'role_aone', badge: 'bg-[#0369a1] text-white', pos: 'MB', cardCls: '', cond: () => cfg.FUTAKUCHI && !cfg.FUTAKUCHI_BLOCK && isIT() },
   ];
 
   // App state
@@ -268,7 +282,10 @@
         remoteVersionMeta = meta;
         const verEl = document.getElementById('bridgeModalLatestVer');
         const dlBtn = document.getElementById('btnBridgeDownloadPack');
+        const hdrVer = document.getElementById('headerVersionSpan');
         if (verEl) verEl.textContent = `v${meta.version}`;
+        if (hdrVer) hdrVer.textContent = `· Bot Config v${meta.version}`;
+        document.title = `Haikyu!! Fly High — Contest Bot Configurator v${meta.version}`;
         if (dlBtn && meta.download_url) dlBtn.href = meta.download_url;
         refreshUpdateBanner();
       }
@@ -313,19 +330,19 @@
   function generateTxt() {
     const cleanName = sanitizeFilename(configName);
     const lines = [
-      `# Haikyu!! Fly High — Contest_stable.py v6.1 Config`,
+      `# Haikyu!! Fly High — Contest_stable.py v6.2 Config`,
       `# Profile: ${cleanName} (${cfg.GAME_MODE.toUpperCase()})`,
       ``,
     ];
 
     const sections = [
       { title: 'GAME MODE & STRATEGY', keys: ['GAME_MODE', 'CONCEDE_FIRST_POINT', 'TANAKA_ON_SECOND_POINT', 'TANAKA_TAKES_RALLY', 'TANAKA_ON_CUE', 'SKIP_ON_SERVICE_ERROR', 'AFTER_TANAKA_SPIKE', 'CLICK_MORAL_BOOST', 'COUNT_DEAD_RALLY_ONCE'] },
-      { title: 'EFFECTS & FUTAKUCHI', keys: ['CHECK_UKAI', 'UKAI_MISSING', 'MANUAL_KUROO_BLOCK', 'AONE', 'AONE_TURN', 'KOGANE', 'KOGANE_TURN', 'KOGANE_UNLOCKS_SUB', 'FUTAKUCHI', 'FUTAKUCHI_TURN', 'AONE_BLOCK'] },
+      { title: 'EFFECTS & FUTAKUCHI', keys: ['CHECK_UKAI', 'UKAI_MISSING', 'MANUAL_KUROO_BLOCK', 'AONE', 'AONE_TURN', 'KOGANE', 'KOGANE_TURN', 'KOGANE_UNLOCKS_SUB', 'FUTAKUCHI', 'FUTAKUCHI_TURN', 'FUTAKUCHI_ATTACKS', 'FUTAKUCHI_SECOND_MODE', 'FUTAKUCHI_TURN_2', 'FUTAKUCHI_BLOCK'] },
       { title: 'LINE-UP (STARTING SLOTS 1-6)', keys: ['SPIKER_SLOT', 'TANAKA_SLOT', 'BLOCKER_SLOT', 'FUTAKUCHI_SLOT', 'AONE_SLOT'] },
       { title: 'SUBSTITUTIONS (bench, slot)', keys: ['SUBS_1', 'SUBS_1_TURN', 'SUBS_2', 'SUBS_2_TURN', 'SUBS_3', 'SUBS_3_TURN', 'SUBS_4', 'SUBS_4_TURN'] },
       { title: 'FILTERS & RESETS', keys: ['ENABLE_ISSUE_RESET', 'ISSUE_LIMIT', 'NO_ABANDON_SCORE_CONTRE', 'ENABLE_NO_KORAI_RESET', 'NO_KORAI_LIMIT', 'NO_ABANDON_SCORE_KORAI', 'OPPONENT_POINTS_LIMIT', 'NO_ABANDON_SCORE_CONCEDE', 'RELAUNCH_EVERY_N_RESETS'] },
       { title: 'TIMINGS & WATCHDOGS', keys: ['AFTER_POINT_DELAY', 'PLAY_STEP', 'FREEZE_TIMEOUT', 'BLOCK_FREEZE_TIMEOUT', 'NO_MATCH_LIMIT', 'STALL_TIMEOUT', 'CONTEST_CLOSED_HOUR', 'RESTART_ON_FREEZE', 'RESTART_ON_STUCK_LOADING', 'RESTART_ON_MATCH_ERROR', 'NARROW_SPIKE_SEARCH', 'USE_DXCAM', 'UKAI_FAST_CHECK', 'ENABLE_HUD_SCORE', 'KUROO_BLOCK_AUTO_DELAY', 'KUROO_BLOCK_GUARD', 'KUROO_POPUP_PER_TURN', 'CONF_NORMAL_POPUP'] },
-      { title: 'WEBHOOK & VIDEO REPLAYS', keys: ['DISCORD_WEBHOOK_URL', 'WEBHOOK_LANG', 'WEBHOOK_MIN_SCORE', 'WEBHOOK_ON_RECORD', 'WEBHOOK_SEND_ALL_WINS', 'ENABLE_VIDEO_RECORD', 'VIDEO_MIN_SCORE', 'VIDEO_KEEP_ON_RECORD', 'VIDEO_FPS'] },
+      { title: 'WEBHOOK, SCREENSHOTS & REPLAYS', keys: ['PLAYER_NAME', 'WEBHOOK_CLUB_ENABLED', 'WEBHOOK_PERSONAL_ENABLED', 'DISCORD_WEBHOOK_URL', 'WEBHOOK_LANG', 'WEBHOOK_MIN_SCORE', 'WEBHOOK_ON_RECORD', 'WEBHOOK_SEND_ALL_WINS', 'WEBHOOK_SESSION_SUMMARY', 'WEBHOOK_WATCHDOG_ALERT', 'WEBHOOK_WATCHDOG_FREEZE_STREAK', 'SCREENSHOT_OVERLAY', 'SCREENSHOT_MIN_SCORE', 'SCREENSHOT_KEEP_ON_RECORD', 'MAX_SCREENSHOTS', 'ENABLE_VIDEO_RECORD', 'VIDEO_MIN_SCORE', 'VIDEO_KEEP_ON_RECORD', 'VIDEO_FPS', 'MAX_REPLAYS'] },
     ];
     if (includeInstallInTxt) sections.unshift({ title: 'PC INSTALL & OUTPUT', keys: INSTALL_KEYS });
 
@@ -428,6 +445,8 @@
 
     const nextCfg = clone(SCRIPT_DEFAULTS);
     const extras = [];
+    const seenKeys = new Set();
+    let legacyAoneBlock = null;
     let applied = 0, sawInstall = false;
     trimmed.split(/\r?\n/).forEach(line => {
       const clean = line.trim();
@@ -436,18 +455,29 @@
       const key = clean.slice(0, eqIdx).trim();
       const valRaw = clean.slice(eqIdx + 1).trim();
       if (!/^[A-Z][A-Z0-9_]*$/.test(key)) return;
+      if (key === 'AONE_BLOCK') {
+        legacyAoneBlock = !!parsePyValue(valRaw);
+        applied++;
+        return;
+      }
       if (Object.prototype.hasOwnProperty.call(SCRIPT_DEFAULTS, key)) {
         const parsed = parsePyValue(valRaw);
         if (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && parsed.__raw !== undefined) {
           extras.push(`${key} = ${parsed.__raw}`);
         } else {
-          nextCfg[key] = parsed; applied++;
+          nextCfg[key] = parsed; applied++; seenKeys.add(key);
           if (INSTALL_KEYS.includes(key)) sawInstall = true;
         }
       } else {
         extras.push(`${key} = ${stripInlineComment(valRaw)}`); applied++;
       }
     });
+    if (legacyAoneBlock !== null && !seenKeys.has('FUTAKUCHI_BLOCK')) {
+      nextCfg.FUTAKUCHI_BLOCK = !legacyAoneBlock;
+    }
+    if (seenKeys.has('DISCORD_WEBHOOK_URL') && nextCfg.DISCORD_WEBHOOK_URL && !seenKeys.has('WEBHOOK_PERSONAL_ENABLED')) {
+      nextCfg.WEBHOOK_PERSONAL_ENABLED = true;
+    }
     if (applied > 0) {
       cfg = nextCfg;
       extraLinesText = extras.join('\n');
@@ -482,6 +512,13 @@
     }
     if (cfg.FUTAKUCHI && cfg.FUTAKUCHI_TURN < firstTurn) {
       warns.push(isFr ? `FUTAKUCHI_TURN (${cfg.FUTAKUCHI_TURN}) < 1er tour (${firstTurn}).` : `FUTAKUCHI_TURN (${cfg.FUTAKUCHI_TURN}) < first turn (${firstTurn}).`);
+    }
+    if (cfg.FUTAKUCHI && Number(cfg.FUTAKUCHI_ATTACKS) === 2 && cfg.FUTAKUCHI_SECOND_MODE === 'second_turn') {
+      if (cfg.FUTAKUCHI_TURN_2 < firstTurn) {
+        warns.push(isFr ? `FUTAKUCHI_TURN_2 (${cfg.FUTAKUCHI_TURN_2}) < 1er tour (${firstTurn}).` : `FUTAKUCHI_TURN_2 (${cfg.FUTAKUCHI_TURN_2}) < first turn (${firstTurn}).`);
+      } else if (cfg.FUTAKUCHI_TURN_2 === cfg.FUTAKUCHI_TURN) {
+        warns.push(isFr ? 'FUTAKUCHI_TURN_2 est égal à FUTAKUCHI_TURN : utilisez plutôt « 2× sur le même point ».' : 'FUTAKUCHI_TURN_2 equals FUTAKUCHI_TURN: use "2× on same point" instead.');
+      }
     }
     if (cfg.KOGANE && cfg.KOGANE_UNLOCKS_SUB > 0 && (!cfg[`SUBS_${cfg.KOGANE_UNLOCKS_SUB}`].length)) {
       warns.push(isFr ? `Kogane doit débloquer la Vague ${cfg.KOGANE_UNLOCKS_SUB}, mais elle est vide.` : `Kogane gates Wave ${cfg.KOGANE_UNLOCKS_SUB}, but it is empty.`);
@@ -555,12 +592,27 @@
     });
 
     if (cfg.FUTAKUCHI) {
-      steps.push({
-        tag: `T${cfg.FUTAKUCHI_TURN}`,
-        text: isFr
-          ? `Fenêtre Futakuchi : contre ${cfg.AONE_BLOCK ? `Aone (#${cfg.AONE_SLOT})` : `Futakuchi (#${cfg.FUTAKUCHI_SLOT})`} → spike Futakuchi (#${cfg.FUTAKUCHI_SLOT}).`
-          : `Futakuchi window: ${cfg.AONE_BLOCK ? `Aone (#${cfg.AONE_SLOT})` : `Futakuchi (#${cfg.FUTAKUCHI_SLOT})`} block → Futakuchi spike.`,
-      });
+      const blkTxt = cfg.FUTAKUCHI_BLOCK
+        ? (isFr ? `bloc manuel Futakuchi (#${cfg.FUTAKUCHI_SLOT})` : `manual Futakuchi block (#${cfg.FUTAKUCHI_SLOT})`)
+        : (it
+            ? (isFr ? `bloc manuel Aone v2 (#${cfg.AONE_SLOT})` : `manual Aone v2 block (#${cfg.AONE_SLOT})`)
+            : (isFr ? 'bloc Auto Aone v2 → reprise manuelle' : 'Auto Aone v2 block → manual takeover'));
+      const att = Number(cfg.FUTAKUCHI_ATTACKS) === 2 ? 2 : 1;
+      if (att === 2 && cfg.FUTAKUCHI_SECOND_MODE === 'second_turn') {
+        steps.push({
+          tag: `T${cfg.FUTAKUCHI_TURN} & T${cfg.FUTAKUCHI_TURN_2}`,
+          text: isFr
+            ? `Futakuchi (2 tours) : ${blkTxt} → spike (#${cfg.FUTAKUCHI_SLOT}) aux tours ${cfg.FUTAKUCHI_TURN} et ${cfg.FUTAKUCHI_TURN_2}.`
+            : `Futakuchi (2 turns): ${blkTxt} → spike (#${cfg.FUTAKUCHI_SLOT}) on turns ${cfg.FUTAKUCHI_TURN} & ${cfg.FUTAKUCHI_TURN_2}.`,
+        });
+      } else {
+        steps.push({
+          tag: `T${cfg.FUTAKUCHI_TURN}`,
+          text: isFr
+            ? `Futakuchi (${att}× même point) : ${blkTxt} → spike (#${cfg.FUTAKUCHI_SLOT})${att === 2 ? ' ×2 (2 blocs requis)' : ''}.`
+            : `Futakuchi (${att}× same point): ${blkTxt} → spike (#${cfg.FUTAKUCHI_SLOT})${att === 2 ? ' ×2 (2 blocks required)' : ''}.`,
+        });
+      }
     }
 
     const later = [];
@@ -577,7 +629,7 @@
       later.push({ o: cfg.KOGANE_TURN, tag: `Kogane T${cfg.KOGANE_TURN}`, text: isFr ? 'Contrôle Kogane (reset si absent).' : 'Check Kogane (reset if missing).' });
     }
     if (cfg.AONE) {
-      later.push({ o: cfg.AONE_TURN, tag: `Aone T${cfg.AONE_TURN}`, text: isFr ? 'Contrôle Aone 3 stacks (reset si absent).' : 'Check Aone 3 stacks (reset if missing).' });
+      later.push({ o: cfg.AONE_TURN, tag: `Aone v1 T${cfg.AONE_TURN}`, text: isFr ? 'Contrôle Aone v1 (3 stacks, reset si absent).' : 'Check Aone v1 (3 stacks, reset if missing).' });
     }
     later.sort((a, b) => a.o - b.o).forEach(e => steps.push(e));
     if (cfg.MANUAL_KUROO_BLOCK && !it) {
@@ -865,6 +917,12 @@
     document.getElementById('aoneSubPanel').classList.toggle('hidden', !cfg.AONE);
     document.getElementById('wrapKurooBlockCard').classList.toggle('opacity-50', it);
     document.getElementById('futakuchiSubPanel').classList.toggle('hidden', !cfg.FUTAKUCHI);
+    const isFk2 = Number(cfg.FUTAKUCHI_ATTACKS) === 2;
+    document.getElementById('fkSecondPanel').classList.toggle('hidden', !isFk2);
+    document.getElementById('fkTurn2Wrap').classList.toggle('hidden', !(isFk2 && cfg.FUTAKUCHI_SECOND_MODE === 'second_turn'));
+    document.getElementById('personalWebhookPanel').classList.toggle('hidden', !cfg.WEBHOOK_PERSONAL_ENABLED);
+    document.getElementById('btnTestWebhook').disabled = !cfg.WEBHOOK_PERSONAL_ENABLED;
+    document.getElementById('btnTestWebhook').classList.toggle('opacity-40', !cfg.WEBHOOK_PERSONAL_ENABLED);
 
     document.getElementById('issueSubPanel').classList.toggle('hidden', !cfg.ENABLE_ISSUE_RESET);
     document.getElementById('wrapNoKoraiCard').classList.toggle('opacity-50', it);
@@ -898,7 +956,10 @@
     document.getElementById('inpAoneTurn').value = cfg.AONE_TURN;
     document.getElementById('chkFutakuchi').checked = !!cfg.FUTAKUCHI;
     document.getElementById('inpFutakuchiTurn').value = cfg.FUTAKUCHI_TURN;
-    document.getElementById('chkAoneBlock').checked = !!cfg.AONE_BLOCK;
+    document.getElementById('selFutakuchiAttacks').value = String(Number(cfg.FUTAKUCHI_ATTACKS) === 2 ? 2 : 1);
+    document.getElementById('selFutakuchiSecondMode').value = cfg.FUTAKUCHI_SECOND_MODE === 'second_turn' ? 'second_turn' : 'same_point';
+    document.getElementById('inpFutakuchiTurn2').value = cfg.FUTAKUCHI_TURN_2;
+    document.getElementById('chkFutakuchiBlock').checked = !!cfg.FUTAKUCHI_BLOCK;
 
     document.getElementById('chkIssueReset').checked = !!cfg.ENABLE_ISSUE_RESET;
     document.getElementById('inpIssueLimit').value = cfg.ISSUE_LIMIT;
@@ -919,6 +980,9 @@
 
     document.querySelectorAll('[data-adv-num]').forEach(el => { el.value = cfg[el.dataset.advNum]; });
     document.querySelectorAll('[data-adv-bool]').forEach(el => { el.checked = !!cfg[el.dataset.advBool]; });
+    document.getElementById('inpPlayerName').value = cfg.PLAYER_NAME || '';
+    document.getElementById('chkWhClub').checked = !!cfg.WEBHOOK_CLUB_ENABLED;
+    document.getElementById('chkWhPersonal').checked = !!cfg.WEBHOOK_PERSONAL_ENABLED;
     document.getElementById('inpWebhookUrl').value = cfg.DISCORD_WEBHOOK_URL || '';
     document.getElementById('selWebhookLang').value = cfg.WEBHOOK_LANG || 'fr';
     document.getElementById('inpExtraLines').value = extraLinesText;
@@ -1210,7 +1274,7 @@
     }, delay);
   }
 
-  async function startBotViaBridge() {
+  async function doStartBotViaBridge() {
     if (!bridgeOnline) return;
     const clean = sanitizeFilename(configName);
     const script = document.getElementById('selBridgeScript').value || undefined;
@@ -1235,6 +1299,94 @@
       }
     } catch (e) {
       showToast(t('toast_bridge_fail'), 'error');
+    }
+  }
+
+  async function startBotViaBridge() {
+    if (!bridgeOnline) return;
+    try {
+      const res = await bridgeFetch('/precheck', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          adb_folder: cfg.ADB_FOLDER || '',
+          adb_serial: cfg.ADB_SERIAL || '',
+          window_title: cfg.WINDOW_TITLE || 'LDPlayer',
+        }),
+      }, 6000);
+      if (res.ok) {
+        const pc = await res.json();
+        if (pc && pc.ok && pc.ready === false && Array.isArray(pc.checks)) {
+          const isFr = activeLang === 'fr';
+          const list = document.getElementById('precheckList');
+          list.innerHTML = pc.checks.map(ch => `
+            <div class="rounded-xl border px-3 py-2 flex items-center justify-between gap-2 ${ch.ok ? 'ui-subtle ui-border' : 'bg-amber-50 border-amber-200 text-amber-900'}">
+              <div class="min-w-0">
+                <div class="font-bold ${ch.ok ? 'ui-text' : ''}">${escapeHtml(isFr ? ch.label_fr : ch.label_en)}</div>
+                <div class="font-mono text-[10px] opacity-80 truncate">${escapeHtml(ch.detail || '')}</div>
+              </div>
+              <span class="px-2 py-0.5 rounded font-mono text-[10px] font-bold shrink-0 ${ch.ok ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">${ch.ok ? 'OK' : 'WARN'}</span>
+            </div>
+          `).join('');
+          document.getElementById('precheckModal').classList.remove('hidden');
+          return;
+        }
+      }
+    } catch (e) {
+      // Fallback for older bridge.py without /precheck
+    }
+    await doStartBotViaBridge();
+  }
+
+  async function triggerOneClickUpdate() {
+    if (!bridgeOnline) { showToast(t('toast_bridge_fail'), 'info'); return; }
+    const btn = document.getElementById('btnUpdateNow');
+    if (btn) btn.disabled = true;
+    try {
+      const dlUrl = remoteVersionMeta && remoteVersionMeta.download_url ? remoteVersionMeta.download_url : '';
+      const res = await bridgeFetch('/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ download_url: dlUrl }),
+      }, 15000);
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        updateDismissed = true;
+        refreshUpdateBanner();
+        showToast(t('toast_updating'), 'success');
+        bridgeOnline = false;
+        bridgeRunning = false;
+        updateBridgeUI();
+        setTimeout(() => { updateDismissed = false; pingBridge(true); }, 6500);
+      } else {
+        showToast(data.message || 'Update failed (use update.bat)', 'error');
+      }
+    } catch (e) {
+      showToast('1-click update requires bridge.py v1.6 (run update.bat once)', 'info');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  async function runMediaCleanup(target, mode, minScore) {
+    if (!bridgeOnline) return;
+    try {
+      const res = await bridgeFetch('/cleanup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ target, mode, min_score: Number(minScore || 0), keep_records: true }),
+      }, 8000);
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        const mb = ((data.freed_bytes || 0) / (1024 * 1024)).toFixed(1);
+        showToast(t('toast_cleaned', { n: data.deleted_count || 0, mb }), 'success');
+        if (target === 'replays') openReplaysModal();
+        else openScreenshotsModal();
+      } else {
+        showToast(data.error || 'Cleanup failed', 'error');
+      }
+    } catch (e) {
+      showToast('Cleanup requires bridge.py v1.6', 'error');
     }
   }
 
@@ -1422,6 +1574,8 @@
 
   async function openScreenshotsModal() {
     if (!bridgeOnline) return;
+    const inpT = document.getElementById('inpCleanScrThreshold');
+    if (inpT && cfg.SCREENSHOT_MIN_SCORE > 0) inpT.value = cfg.SCREENSHOT_MIN_SCORE;
     const grid = document.getElementById('screenshotsGrid');
     grid.innerHTML = '<div class="col-span-full text-xs ui-faint p-5 text-center">Loading...</div>';
     document.getElementById('screenshotsModal').classList.remove('hidden');
@@ -1435,16 +1589,25 @@
       }
       grid.innerHTML = items.map(sc => {
         const url = `${bridgeUrl}/screenshots/${encodeURIComponent(sc.filename)}`;
-        return `<a href="${url}" target="_blank" rel="noopener" class="group rounded-xl overflow-hidden border ui-border ui-subtle hover:border-[#ea6a1f] transition flex flex-col">
-          <div class="aspect-video bg-slate-900 overflow-hidden">
+        return `<div class="group rounded-xl overflow-hidden border ui-border ui-subtle hover:border-[#ea6a1f] transition flex flex-col">
+          <a href="${url}" target="_blank" rel="noopener" class="aspect-video bg-slate-900 overflow-hidden block">
             <img src="${url}" alt="${escapeHtml(sc.filename)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-200" />
-          </div>
+          </a>
           <div class="px-2.5 py-2 flex items-center justify-between gap-2 text-[10px]">
             <span class="font-mono font-bold ui-text truncate">${escapeHtml(sc.filename)}</span>
-            <span class="ui-faint shrink-0">${new Date(sc.mtime * 1000).toLocaleDateString()}</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="ui-faint">${new Date(sc.mtime * 1000).toLocaleDateString()}</span>
+              <button type="button" data-scr-del="${escapeHtml(sc.filename)}" class="px-1.5 py-0.5 rounded ui-card border text-rose-600 hover:bg-rose-50 font-bold" title="Delete">×</button>
+            </div>
           </div>
-        </a>`;
+        </div>`;
       }).join('');
+      grid.querySelectorAll('[data-scr-del]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const r = await bridgeFetch(`/screenshots/${encodeURIComponent(btn.dataset.scrDel)}`, { method: 'DELETE' }, 4000);
+          if (r.ok) openScreenshotsModal();
+        });
+      });
     } catch (e) {
       grid.innerHTML = '<div class="col-span-full text-xs text-rose-600 p-5 text-center">Error loading screenshots.</div>';
     }
@@ -1452,6 +1615,8 @@
 
   async function openReplaysModal() {
     if (!bridgeOnline) return;
+    const inpR = document.getElementById('inpCleanRepThreshold');
+    if (inpR && cfg.VIDEO_MIN_SCORE > 0) inpR.value = cfg.VIDEO_MIN_SCORE;
     const list = document.getElementById('replaysList');
     list.innerHTML = '<div class="text-xs ui-faint p-4 text-center">Loading...</div>';
     document.getElementById('replaysModal').classList.remove('hidden');
@@ -1762,6 +1927,7 @@
     document.getElementById('configNameInput').addEventListener('input', e => { configName = e.target.value; renderSidebarAndPreview(); persistDraft(); });
 
     document.getElementById('btnDismissUpdate').addEventListener('click', () => { updateDismissed = true; refreshUpdateBanner(); });
+    document.getElementById('btnUpdateNow').addEventListener('click', triggerOneClickUpdate);
     document.getElementById('btnOpenHelp').addEventListener('click', () => {
       document.getElementById('helpModal').classList.remove('hidden');
       if (bridgeOnline) runPcDiagnostic();
@@ -1799,7 +1965,20 @@
     document.getElementById('btnPcReplays').addEventListener('click', openReplaysModal);
     document.getElementById('btnRefreshReplays').addEventListener('click', openReplaysModal);
     document.getElementById('btnCloseReplays').addEventListener('click', () => document.getElementById('replaysModal').classList.add('hidden'));
+    document.getElementById('btnCleanScrNonRec').addEventListener('click', () => runMediaCleanup('screenshots', 'non_records', 0));
+    document.getElementById('btnCleanScrBelow').addEventListener('click', () => runMediaCleanup('screenshots', 'below_score', document.getElementById('inpCleanScrThreshold').value));
+    document.getElementById('btnCleanRepNonRec').addEventListener('click', () => runMediaCleanup('replays', 'non_records', 0));
+    document.getElementById('btnCleanRepBelow').addEventListener('click', () => runMediaCleanup('replays', 'below_score', document.getElementById('inpCleanRepThreshold').value));
+    document.getElementById('btnClosePrecheck').addEventListener('click', () => document.getElementById('precheckModal').classList.add('hidden'));
+    document.getElementById('btnPrecheckCancel').addEventListener('click', () => document.getElementById('precheckModal').classList.add('hidden'));
+    document.getElementById('btnPrecheckForce').addEventListener('click', () => {
+      document.getElementById('precheckModal').classList.add('hidden');
+      doStartBotViaBridge();
+    });
 
+    document.getElementById('inpPlayerName').addEventListener('input', e => { cfg.PLAYER_NAME = e.target.value.trim(); renderAll(); });
+    document.getElementById('chkWhClub').addEventListener('change', e => { cfg.WEBHOOK_CLUB_ENABLED = e.target.checked; renderAll(); });
+    document.getElementById('chkWhPersonal').addEventListener('change', e => { cfg.WEBHOOK_PERSONAL_ENABLED = e.target.checked; renderAll(); });
     document.getElementById('inpWebhookUrl').addEventListener('input', e => { cfg.DISCORD_WEBHOOK_URL = e.target.value.trim(); renderAll(); });
     document.getElementById('selWebhookLang').addEventListener('change', e => { cfg.WEBHOOK_LANG = e.target.value; renderAll(); });
     document.getElementById('btnTestWebhook').addEventListener('click', async () => {
@@ -1879,7 +2058,10 @@
     document.getElementById('inpAoneTurn').addEventListener('input', e => { cfg.AONE_TURN = Math.max(0, parseInt(e.target.value, 10) || 0); renderAll(); });
     document.getElementById('chkFutakuchi').addEventListener('change', e => { cfg.FUTAKUCHI = e.target.checked; renderAll(); });
     document.getElementById('inpFutakuchiTurn').addEventListener('input', e => { cfg.FUTAKUCHI_TURN = Math.max(0, parseInt(e.target.value, 10) || 0); renderAll(); });
-    document.getElementById('chkAoneBlock').addEventListener('change', e => { cfg.AONE_BLOCK = e.target.checked; renderAll(); });
+    document.getElementById('selFutakuchiAttacks').addEventListener('change', e => { cfg.FUTAKUCHI_ATTACKS = Number(e.target.value) === 2 ? 2 : 1; renderAll(); });
+    document.getElementById('selFutakuchiSecondMode').addEventListener('change', e => { cfg.FUTAKUCHI_SECOND_MODE = e.target.value === 'second_turn' ? 'second_turn' : 'same_point'; renderAll(); });
+    document.getElementById('inpFutakuchiTurn2').addEventListener('input', e => { cfg.FUTAKUCHI_TURN_2 = Math.max(0, parseInt(e.target.value, 10) || 0); renderAll(); });
+    document.getElementById('chkFutakuchiBlock').addEventListener('change', e => { cfg.FUTAKUCHI_BLOCK = e.target.checked; renderAll(); });
 
     document.getElementById('chkIssueReset').addEventListener('change', e => { cfg.ENABLE_ISSUE_RESET = e.target.checked; renderAll(); });
     document.getElementById('inpIssueLimit').addEventListener('input', e => { cfg.ISSUE_LIMIT = Math.max(0, parseInt(e.target.value, 10) || 0); renderAll(); });
@@ -1971,7 +2153,7 @@
     document.getElementById('btnQuickImportFile').addEventListener('click', () => document.getElementById('hiddenFileInput').click());
     document.getElementById('modalDropZone').addEventListener('click', () => document.getElementById('modalFileInput').click());
 
-    const modals = ['savedModal', 'importModal', 'bridgeModal', 'helpModal', 'pcConfigsModal', 'screenshotsModal', 'replaysModal'];
+    const modals = ['savedModal', 'importModal', 'bridgeModal', 'helpModal', 'pcConfigsModal', 'screenshotsModal', 'replaysModal', 'precheckModal'];
     modals.forEach(id => {
       const m = document.getElementById(id);
       m.addEventListener('click', e => { if (e.target === m) m.classList.add('hidden'); });

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Haikyu!! Fly High — Contest Bot Configurator v6.1</title>
+  <title>Haikyu!! Fly High — Contest Bot Configurator v6.2</title>
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -45,7 +45,7 @@
           </div>
           <div>
             <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight">
-              Team Lineup <span class="text-slate-400 font-semibold">· Bot Config v6.1</span>
+              Team Lineup <span id="headerVersionSpan" class="text-slate-400 font-semibold">· Bot Config v6.2</span>
             </h1>
             <div class="flex items-center gap-1.5 text-[11px] text-slate-400">
               <span class="font-mono">config/</span>
@@ -104,7 +104,8 @@
         <span class="opacity-80 hidden md:inline" data-i18n="update_bat_hint">Ou lancez update.bat dans votre dossier.</span>
       </div>
       <div class="flex items-center gap-2">
-        <a id="btnUpdateDownload" href="#" target="_blank" rel="noopener" class="px-3.5 py-1.5 rounded-lg bg-white text-[#c2410c] hover:bg-orange-50 text-xs font-extrabold shadow-xs transition" data-i18n="update_btn">Télécharger le pack PC</a>
+        <button id="btnUpdateNow" type="button" class="px-3.5 py-1.5 rounded-lg bg-[#172230] hover:bg-slate-800 text-white text-xs font-extrabold shadow-xs transition" data-i18n="update_now_btn">⚡ Mettre à jour maintenant</button>
+        <a id="btnUpdateDownload" href="#" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-white text-[#c2410c] hover:bg-orange-50 text-xs font-extrabold shadow-xs transition" data-i18n="update_btn">Télécharger le pack PC</a>
         <button id="btnDismissUpdate" type="button" class="px-2 py-1 rounded-lg bg-black/20 hover:bg-black/30 text-xs font-bold">×</button>
       </div>
     </section>
@@ -417,8 +418,8 @@
                 <label class="flex items-center gap-2.5 cursor-pointer">
                   <input id="chkAone" type="checkbox" class="w-4 h-4 accent-[#ea6a1f]" />
                   <div>
-                    <div class="text-xs font-bold ui-text" data-i18n="lbl_aone">Vérifier effet Aone</div>
-                    <p data-i18n="desc_aone" class="text-[11px] ui-faint">Reset si 3 stacks absents.</p>
+                    <div class="text-xs font-bold ui-text" data-i18n="lbl_aone">Vérifier effet Aone v1</div>
+                    <p data-i18n="desc_aone" class="text-[11px] ui-faint">Reset si 3 stacks absents (Aone v1).</p>
                   </div>
                 </label>
                 <div id="aoneSubPanel" class="hidden pt-2 border-t ui-border">
@@ -432,20 +433,46 @@
                   <input id="chkFutakuchi" type="checkbox" class="w-4 h-4 accent-[#ea6a1f]" />
                   <div>
                     <div class="text-xs font-bold ui-text flex items-center gap-1.5">
-                      <span data-i18n="lbl_futakuchi">Fenêtre Futakuchi (CC / IT)</span>
+                      <span data-i18n="lbl_futakuchi">Futakuchi + Aone v2 (CC / IT)</span>
+                      <span class="px-1.5 py-0.5 rounded bg-orange-100 font-mono text-[10px] font-bold text-[#ea6a1f]">v6.2</span>
                       <button type="button" class="help-tip" data-tip="tip_futakuchi">?</button>
                     </div>
-                    <p data-i18n="desc_futakuchi" class="text-[11px] ui-faint">Contre + spike manuel sur 1 tour.</p>
+                    <p data-i18n="desc_futakuchi" class="text-[11px] ui-faint">1 ou 2 attaques après bloc Aone v2 (Auto en CC) ou Futakuchi.</p>
                   </div>
                 </label>
-                <div id="futakuchiSubPanel" class="hidden pt-2 border-t ui-border space-y-2">
-                  <div>
-                    <label for="inpFutakuchiTurn" class="block text-[11px] font-semibold ui-faint mb-1" data-i18n="lbl_futakuchi_turn">Tour cible</label>
-                    <input id="inpFutakuchiTurn" type="number" min="0" max="15" value="1" class="ui-input w-full rounded-lg px-2.5 py-1.5 font-mono text-xs" />
+                <div id="futakuchiSubPanel" class="hidden pt-2 border-t ui-border space-y-2.5">
+                  <div class="grid grid-cols-2 gap-2">
+                    <div>
+                      <label for="inpFutakuchiTurn" class="block text-[11px] font-semibold ui-faint mb-1" data-i18n="lbl_futakuchi_turn">Tour cible</label>
+                      <input id="inpFutakuchiTurn" type="number" min="0" max="15" value="1" class="ui-input w-full rounded-lg px-2.5 py-1.5 font-mono text-xs" />
+                    </div>
+                    <div>
+                      <label for="selFutakuchiAttacks" class="block text-[11px] font-semibold ui-faint mb-1" data-i18n="lbl_fk_attacks">Attaques</label>
+                      <select id="selFutakuchiAttacks" class="ui-input w-full rounded-lg px-2 py-1.5 text-xs font-semibold">
+                        <option value="1" data-i18n="opt_fk_att_1">1 attaque</option>
+                        <option value="2" data-i18n="opt_fk_att_2">2 attaques</option>
+                      </select>
+                    </div>
                   </div>
-                  <label class="flex items-center gap-2 text-xs ui-muted cursor-pointer">
-                    <input id="chkAoneBlock" type="checkbox" class="w-4 h-4 accent-[#0e7490]" />
-                    <span data-i18n="lbl_aone_block">Aone fait le 1er contre</span>
+                  <div id="fkSecondPanel" class="hidden space-y-2 pt-1.5 border-t ui-border">
+                    <div>
+                      <label for="selFutakuchiSecondMode" class="block text-[11px] font-semibold ui-faint mb-1" data-i18n="lbl_fk_2nd_mode">Mode 2e attaque</label>
+                      <select id="selFutakuchiSecondMode" class="ui-input w-full rounded-lg px-2 py-1.5 text-xs font-semibold">
+                        <option value="same_point" data-i18n="opt_fk_same_pt">2× sur le même point (2 blocs)</option>
+                        <option value="second_turn" data-i18n="opt_fk_2nd_turn">Sur 2 tours différents</option>
+                      </select>
+                    </div>
+                    <div id="fkTurn2Wrap" class="hidden">
+                      <label for="inpFutakuchiTurn2" class="block text-[11px] font-semibold ui-faint mb-1" data-i18n="lbl_fk_turn2">2e tour cible</label>
+                      <input id="inpFutakuchiTurn2" type="number" min="0" max="15" value="2" class="ui-input w-full rounded-lg px-2.5 py-1.5 font-mono text-xs" />
+                    </div>
+                  </div>
+                  <label class="flex items-start gap-2 text-xs ui-muted cursor-pointer pt-1">
+                    <input id="chkFutakuchiBlock" type="checkbox" class="mt-0.5 w-4 h-4 accent-[#0e7490] shrink-0" />
+                    <div>
+                      <div class="font-semibold ui-text" data-i18n="lbl_fk_block">Futakuchi fait le bloc (manuel)</div>
+                      <div class="text-[10px] ui-faint" data-i18n="desc_fk_block">Décoché = Aone v2 bloque en Auto (CC), reprise manuelle après bloc.</div>
+                    </div>
                   </label>
                 </div>
               </div>
@@ -592,22 +619,19 @@
 
           <hr class="ui-border" />
 
-          <!-- DISCORD WEBHOOK (FR / EN + 9-DIGIT REAL SCORE) -->
-          <div class="space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <h3 data-i18n="adv_webhook_title" class="text-xs font-extrabold uppercase tracking-wider ui-faint">Webhook Discord (Alertes Record / Score)</h3>
-              <button id="btnTestWebhook" type="button" data-i18n="btn_test_webhook" class="px-2.5 py-1 rounded-lg bg-[#172230] hover:bg-slate-700 text-[11px] font-bold text-white transition">Tester Webhook</button>
+          <!-- DISCORD WEBHOOKS (CLUB + PERSONAL + WATCHDOG + SESSION SUMMARY) -->
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 data-i18n="adv_webhook_title" class="text-xs font-extrabold uppercase tracking-wider ui-faint">Webhooks Discord (Club &amp; Personnel)</h3>
+              <button id="btnTestWebhook" type="button" data-i18n="btn_test_webhook" class="px-2.5 py-1 rounded-lg bg-[#172230] hover:bg-slate-700 text-[11px] font-bold text-white transition">Tester Webhook Perso</button>
             </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
               <div class="sm:col-span-6">
-                <label class="block text-[10px] font-mono ui-faint mb-1">DISCORD_WEBHOOK_URL</label>
-                <input id="inpWebhookUrl" type="url" placeholder="https://discord.com/api/webhooks/..." class="ui-input w-full rounded-lg px-2.5 py-1.5 font-mono text-xs" />
+                <label for="inpPlayerName" class="block text-[10px] font-mono ui-faint mb-1" data-i18n="lbl_player_name">Pseudo Discord (optionnel)</label>
+                <input id="inpPlayerName" type="text" maxlength="32" placeholder="Ambroisy" class="ui-input w-full rounded-lg px-2.5 py-1.5 font-mono text-xs" />
               </div>
-              <div class="sm:col-span-3">
-                <label class="block text-[10px] font-mono ui-faint mb-1">WEBHOOK_MIN_SCORE</label>
-                <input data-adv-num="WEBHOOK_MIN_SCORE" type="number" step="10000000" min="0" class="ui-input w-full rounded-lg px-2.5 py-1.5 font-mono text-xs" />
-              </div>
-              <div class="sm:col-span-3">
+              <div class="sm:col-span-6">
                 <label for="selWebhookLang" class="block text-[10px] font-mono ui-faint mb-1" data-i18n="lbl_wh_lang">Langue Discord</label>
                 <select id="selWebhookLang" class="ui-input w-full rounded-lg px-2.5 py-1.5 font-mono text-xs">
                   <option value="fr">FR (Français)</option>
@@ -615,10 +639,80 @@
                 </select>
               </div>
             </div>
-            <p class="text-[11px] ui-faint" data-i18n="wh_scale_note">Échelle réelle complète (ex. 300 000 000 — compatible aussi avec tout seuil &lt; 100 000 000).</p>
+
+            <!-- Club Webhook toggle -->
+            <label class="rounded-xl ui-subtle border p-3 flex items-start justify-between gap-3 cursor-pointer">
+              <div>
+                <div class="text-xs font-bold ui-text" data-i18n="lbl_wh_club">Envoyer mes records sur le Webhook du club</div>
+                <p class="text-[11px] ui-faint mt-0.5" data-i18n="desc_wh_club">Envoie uniquement vos nouveaux records de la session en cours (sans bilan ni alertes de freeze).</p>
+              </div>
+              <input id="chkWhClub" type="checkbox" class="mt-0.5 w-4 h-4 accent-[#ea6a1f] shrink-0" />
+            </label>
+
+            <!-- Personal Webhook toggle & panel -->
+            <div class="rounded-xl ui-subtle border p-3 space-y-2.5">
+              <label class="flex items-start justify-between gap-3 cursor-pointer">
+                <div>
+                  <div class="text-xs font-bold ui-text" data-i18n="lbl_wh_personal">Envoyer sur mon Webhook personnel</div>
+                  <p class="text-[11px] ui-faint mt-0.5" data-i18n="desc_wh_personal">Alertes de score, bilan de session à l'arrêt et alertes Watchdog (freezes / fermeture CC).</p>
+                </div>
+                <input id="chkWhPersonal" type="checkbox" class="mt-0.5 w-4 h-4 accent-[#ea6a1f] shrink-0" />
+              </label>
+
+              <div id="personalWebhookPanel" class="hidden space-y-2.5 pt-2.5 border-t ui-border">
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                  <div class="sm:col-span-8">
+                    <label class="block text-[10px] font-mono ui-faint mb-1">DISCORD_WEBHOOK_URL</label>
+                    <input id="inpWebhookUrl" type="url" placeholder="https://discord.com/api/webhooks/..." class="ui-input w-full rounded-lg px-2.5 py-1.5 font-mono text-xs" />
+                  </div>
+                  <div class="sm:col-span-4">
+                    <label class="block text-[10px] font-mono ui-faint mb-1">WEBHOOK_MIN_SCORE</label>
+                    <input data-adv-num="WEBHOOK_MIN_SCORE" type="number" step="10000000" min="0" class="ui-input w-full rounded-lg px-2.5 py-1.5 font-mono text-xs" />
+                  </div>
+                </div>
+                <p class="text-[11px] ui-faint" data-i18n="wh_scale_note">Échelle réelle complète (ex. 300 000 000 — compatible aussi avec tout seuil &lt; 100 000 000).</p>
+                <div class="flex flex-wrap gap-x-5 gap-y-2 text-xs ui-muted">
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer"><input data-adv-bool="WEBHOOK_ON_RECORD" type="checkbox" class="w-3.5 h-3.5 accent-[#ea6a1f]" /><span data-i18n="lbl_wh_record">Alerter sur nouveau record</span></label>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer"><input data-adv-bool="WEBHOOK_SEND_ALL_WINS" type="checkbox" class="w-3.5 h-3.5 accent-[#ea6a1f]" /><span data-i18n="lbl_wh_all">Envoyer toutes les victoires</span></label>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer"><input data-adv-bool="WEBHOOK_SESSION_SUMMARY" type="checkbox" class="w-3.5 h-3.5 accent-[#ea6a1f]" /><span data-i18n="lbl_wh_summary">Bilan de session à l'arrêt</span></label>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer"><input data-adv-bool="WEBHOOK_WATCHDOG_ALERT" type="checkbox" class="w-3.5 h-3.5 accent-[#ea6a1f]" /><span data-i18n="lbl_wh_watchdog">Alerte Watchdog (freezes / fermeture CC)</span></label>
+                </div>
+                <div class="flex items-center gap-2 text-xs ui-muted">
+                  <label class="text-[11px] ui-faint" data-i18n="lbl_wh_streak">Alerter dès N freezes d'affilée :</label>
+                  <input data-adv-num="WEBHOOK_WATCHDOG_FREEZE_STREAK" type="number" min="1" max="10" step="1" class="ui-input w-16 rounded-lg px-2 py-1 font-mono text-xs text-center" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <hr class="ui-border" />
+
+          <!-- SCREENSHOTS & AUTO-CLEANUP -->
+          <div class="space-y-2.5">
+            <h3 data-i18n="adv_screens_title" class="text-xs font-extrabold uppercase tracking-wider ui-faint">Captures (screenshot/) &amp; Nettoyage auto</h3>
             <div class="flex flex-wrap gap-x-5 gap-y-2 text-xs ui-muted">
-              <label class="inline-flex items-center gap-1.5 cursor-pointer"><input data-adv-bool="WEBHOOK_ON_RECORD" type="checkbox" class="w-3.5 h-3.5 accent-[#ea6a1f]" /><span data-i18n="lbl_wh_record">Alerter sur nouveau record</span></label>
-              <label class="inline-flex items-center gap-1.5 cursor-pointer"><input data-adv-bool="WEBHOOK_SEND_ALL_WINS" type="checkbox" class="w-3.5 h-3.5 accent-[#ea6a1f]" /><span data-i18n="lbl_wh_all">Envoyer toutes les victoires</span></label>
+              <label class="inline-flex items-center gap-2 cursor-pointer font-semibold ui-text">
+                <input data-adv-bool="SCREENSHOT_OVERLAY" type="checkbox" class="w-4 h-4 accent-[#ea6a1f]" />
+                <span data-i18n="lbl_scr_overlay">Afficher l'encadré stats sur les captures</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input data-adv-bool="SCREENSHOT_KEEP_ON_RECORD" type="checkbox" class="w-3.5 h-3.5 accent-[#ea6a1f]" />
+                <span data-i18n="lbl_scr_keep_rec">Toujours garder les records</span>
+              </label>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-[10px] font-mono ui-faint mb-1">SCREENSHOT_MIN_SCORE (0=tous)</label>
+                <input data-adv-num="SCREENSHOT_MIN_SCORE" type="number" step="10000000" min="0" class="ui-input w-full rounded-lg px-2.5 py-1.5 font-mono text-xs" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-mono ui-faint mb-1">MAX_SCREENSHOTS (0=illimité)</label>
+                <input data-adv-num="MAX_SCREENSHOTS" type="number" step="5" min="0" class="ui-input w-full rounded-lg px-2.5 py-1.5 font-mono text-xs" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-mono ui-faint mb-1">MAX_REPLAYS (0=illimité)</label>
+                <input data-adv-num="MAX_REPLAYS" type="number" step="1" min="0" class="ui-input w-full rounded-lg px-2.5 py-1.5 font-mono text-xs" />
+              </div>
             </div>
           </div>
 
@@ -897,7 +991,7 @@
     </div>
   </div>
 
-  <!-- MODAL: SCREENSHOTS -->
+  <!-- MODAL: SCREENSHOTS (WITH MANUAL CLEANUP BAR) -->
   <div id="screenshotsModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
     <div class="w-full max-w-4xl max-h-[88vh] rounded-2xl ui-card border shadow-2xl flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b ui-border ui-subtle flex items-center justify-between gap-3">
@@ -910,11 +1004,19 @@
           <button id="btnCloseScreenshots" type="button" class="p-1.5 rounded-lg hover:bg-slate-200 ui-faint">✕</button>
         </div>
       </div>
+      <div class="px-4 py-2.5 border-b ui-border ui-subtle flex flex-wrap items-center justify-between gap-2 text-xs">
+        <button id="btnCleanScrNonRec" type="button" data-i18n="btn_clean_non_rec" class="px-3 py-1.5 rounded-lg ui-card hover:bg-rose-50 border text-[11px] font-bold text-rose-600 transition">🧹 Garder seulement les records</button>
+        <div class="flex items-center gap-1.5">
+          <span class="text-[11px] ui-faint" data-i18n="lbl_clean_below">Supprimer &lt;</span>
+          <input id="inpCleanScrThreshold" type="number" step="10000000" min="0" value="300000000" class="ui-input w-32 rounded-lg px-2 py-1 font-mono text-[11px]" />
+          <button id="btnCleanScrBelow" type="button" data-i18n="btn_clean_apply" class="px-2.5 py-1 rounded-lg bg-[#172230] hover:bg-slate-700 text-[11px] font-bold text-white transition">Nettoyer</button>
+        </div>
+      </div>
       <div id="screenshotsGrid" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 flex-1"></div>
     </div>
   </div>
 
-  <!-- MODAL: 720P REPLAYS -->
+  <!-- MODAL: 720P REPLAYS (WITH MANUAL CLEANUP BAR) -->
   <div id="replaysModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
     <div class="w-full max-w-2xl max-h-[85vh] rounded-2xl ui-card border shadow-2xl flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b ui-border ui-subtle flex items-center justify-between gap-3">
@@ -927,7 +1029,35 @@
           <button id="btnCloseReplays" type="button" class="p-1.5 rounded-lg hover:bg-slate-200 ui-faint">✕</button>
         </div>
       </div>
+      <div class="px-4 py-2.5 border-b ui-border ui-subtle flex flex-wrap items-center justify-between gap-2 text-xs">
+        <button id="btnCleanRepNonRec" type="button" data-i18n="btn_clean_non_rec" class="px-3 py-1.5 rounded-lg ui-card hover:bg-rose-50 border text-[11px] font-bold text-rose-600 transition">🧹 Garder seulement les records</button>
+        <div class="flex items-center gap-1.5">
+          <span class="text-[11px] ui-faint" data-i18n="lbl_clean_below">Supprimer &lt;</span>
+          <input id="inpCleanRepThreshold" type="number" step="10000000" min="0" value="300000000" class="ui-input w-32 rounded-lg px-2 py-1 font-mono text-[11px]" />
+          <button id="btnCleanRepBelow" type="button" data-i18n="btn_clean_apply" class="px-2.5 py-1 rounded-lg bg-[#172230] hover:bg-slate-700 text-[11px] font-bold text-white transition">Nettoyer</button>
+        </div>
+      </div>
       <div id="replaysList" class="p-4 overflow-y-auto space-y-2 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: LDPLAYER PRE-CHECK BEFORE START -->
+  <div id="precheckModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="w-full max-w-lg rounded-2xl ui-card border shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b ui-border ui-subtle flex items-center justify-between gap-3">
+        <div>
+          <h2 data-i18n="precheck_title" class="text-base font-extrabold ui-text">Vérification LDPlayer avant lancement</h2>
+          <p data-i18n="precheck_sub" class="text-xs ui-faint">Un ou plusieurs contrôles LDPlayer / ADB ont signalé une anomalie.</p>
+        </div>
+        <button id="btnClosePrecheck" type="button" class="p-1.5 rounded-lg hover:bg-slate-200 ui-faint">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div id="precheckList" class="space-y-2 text-xs"></div>
+        <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t ui-border">
+          <button id="btnPrecheckCancel" type="button" data-i18n="common_cancel" class="px-3.5 py-2 rounded-xl ui-subtle border text-xs font-semibold ui-text transition">Annuler</button>
+          <button id="btnPrecheckForce" type="button" data-i18n="precheck_force" class="px-4 py-2 rounded-xl bg-[#ea6a1f] hover:bg-[#f97316] text-xs font-extrabold text-white shadow transition">Lancer quand même</button>
+        </div>
+      </div>
     </div>
   </div>
 
