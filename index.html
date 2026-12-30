@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Haikyu!! Fly High — Contest Bot Configurator v6.3</title>
+  <title>Haikyu!! Fly High — Contest Bot Configurator v6.3.3</title>
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -45,7 +45,7 @@
           </div>
           <div>
             <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight">
-              Team Lineup <span id="headerVersionSpan" class="text-slate-400 font-semibold">· Bot Config v6.3</span>
+              Team Lineup <span id="headerVersionSpan" class="text-slate-400 font-semibold">· Bot Config v6.3.3</span>
             </h1>
             <div class="flex items-center gap-1.5 text-[11px] text-slate-400">
               <span class="font-mono">config/</span>
@@ -376,7 +376,7 @@
                 <div>
                   <div class="text-xs font-bold ui-text flex items-center gap-1.5">
                     <span data-i18n="lbl_manual_kuroo">Contre manuel (CC)</span>
-                    <span class="px-1.5 py-0.5 rounded bg-orange-100 font-mono text-[10px] font-bold text-[#ea6a1f]">v6.3</span>
+                    <span class="px-1.5 py-0.5 rounded bg-orange-100 font-mono text-[10px] font-bold text-[#ea6a1f]">v6.3.3</span>
                     <button type="button" class="help-tip" data-tip="tip_manual_kuroo">?</button>
                   </div>
                   <p data-i18n="desc_manual_kuroo" class="text-[11px] ui-faint">Coupe l'Auto avant l'attaque adverse pour bloquer, puis repasse aussitôt en Auto.</p>
@@ -438,7 +438,7 @@
                   <div>
                     <div class="text-xs font-bold ui-text flex items-center gap-1.5">
                       <span data-i18n="lbl_futakuchi">Futakuchi + Aone v2 (CC / IT)</span>
-                      <span class="px-1.5 py-0.5 rounded bg-orange-100 font-mono text-[10px] font-bold text-[#ea6a1f]">v6.3</span>
+                      <span class="px-1.5 py-0.5 rounded bg-orange-100 font-mono text-[10px] font-bold text-[#ea6a1f]">v6.3.3</span>
                       <button type="button" class="help-tip" data-tip="tip_futakuchi">?</button>
                     </div>
                     <p data-i18n="desc_futakuchi" class="text-[11px] ui-faint">1 ou 2 attaques après bloc Aone v2 (Auto en CC) ou Futakuchi.</p>
@@ -616,6 +616,7 @@
               <label class="inline-flex items-center gap-1.5 cursor-pointer"><input data-adv-bool="USE_DXCAM" type="checkbox" class="w-3.5 h-3.5 accent-[#ea6a1f]" /><span>USE_DXCAM (GPU)</span></label>
               <label class="inline-flex items-center gap-1.5 cursor-pointer"><input data-adv-bool="UKAI_FAST_CHECK" type="checkbox" class="w-3.5 h-3.5 accent-[#ea6a1f]" /><span>UKAI_FAST_CHECK</span></label>
               <label class="inline-flex items-center gap-1.5 cursor-pointer"><input data-adv-bool="ENABLE_HUD_SCORE" type="checkbox" class="w-3.5 h-3.5 accent-[#ea6a1f]" /><span>ENABLE_HUD_SCORE</span></label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer"><input data-adv-bool="SERVE_CAMERA_QUICK" type="checkbox" class="w-3.5 h-3.5 accent-[#ea6a1f]" /><span>SERVE_CAMERA_QUICK</span></label>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
               <div><label class="block text-[10px] font-mono ui-faint mb-1">KUROO_BLOCK_AUTO_DELAY</label><input data-adv-num="KUROO_BLOCK_AUTO_DELAY" type="number" step="0.05" min="0" max="2" class="ui-input w-full rounded-lg px-2 py-1.5 font-mono text-xs" /></div>
@@ -930,7 +931,7 @@
         <!-- Direct Download PC Pack Card -->
         <div class="rounded-xl ui-subtle border p-3.5 flex flex-wrap items-center justify-between gap-3">
           <div class="min-w-0">
-            <div class="text-xs font-extrabold ui-text">Pack PC complet <span id="bridgeModalLatestVer" class="font-mono text-[#ea6a1f]">v6.3</span></div>
+            <div class="text-xs font-extrabold ui-text">Pack PC complet <span id="bridgeModalLatestVer" class="font-mono text-[#ea6a1f]">v6.3.3</span></div>
             <div class="text-[11px] ui-faint mt-0.5" data-i18n="br_dl_sub">Contient Contest_stable.py, bridge.py, start.bat et update.bat.</div>
           </div>
           <a id="btnBridgeDownloadPack" href="https://github.com/zencrow65/haikyu-contest/releases/latest" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl bg-[#ea6a1f] hover:bg-[#f97316] text-xs font-extrabold text-white shadow transition shrink-0" data-i18n="br_dl_pack">⬇ Télécharger le pack PC</a>

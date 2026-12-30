@@ -1,9 +1,9 @@
 {
-  "version": "6.3",
+  "version": "6.3.3",
   "bridge_version": "1.6",
   "released_at": "2026-12-30",
-  "download_url": "https://github.com/zencrow65/haikyu-contest/releases/latest/download/Haikyu_Bot_v6_3_PC_Pack.zip",
+  "download_url": "https://github.com/zencrow65/haikyu-contest/releases/latest/download/Haikyu_Bot_v6_3_3_PC_Pack.zip",
   "release_page": "https://github.com/zencrow65/haikyu-contest/releases/latest",
-  "notes_fr": "v6.3 : 2e attaque Futakuchi sur un autre tour, service BAD (240 ms) sur les tours Futakuchi (relances en manuel si 1er tour), et activation du contre manuel Kuroo à partir d'un tour choisi.",
-  "notes_en": "v6.3: Futakuchi 2nd attack strictly on another turn, manual BAD serve (240 ms) on Futakuchi turns (relaunch in manual if 1st turn), and turn-gated manual Kuroo block."
+  "notes_fr": "v6.3.3 : service rapide sur coupe caméra (SERVE_CAMERA_QUICK ON par défaut, auto-calibré sans PNG), UKAI_MIN_DELAY_AFTER_SERVE ajusté à 1.78s, correctif _sub_this_serve, rattrapage auto_1.2 après BAD->None (kuroo_pending_auto_return), reset cadence spike et message RELANCE propre.",
+  "notes_en": "v6.3.3: quick serve on camera cut (SERVE_CAMERA_QUICK ON by default, auto-calibrated with no PNG), UKAI_MIN_DELAY_AFTER_SERVE tuned to 1.78s, _sub_this_serve leak fix, kuroo_pending_auto_return after BAD->None, spike-scan cadence reset, and clean RELANCE log."
 }
