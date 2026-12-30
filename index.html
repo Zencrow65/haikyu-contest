@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Haikyu!! Fly High — Contest Bot Configurator v6.2</title>
+  <title>Haikyu!! Fly High — Contest Bot Configurator v6.3</title>
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -45,7 +45,7 @@
           </div>
           <div>
             <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight">
-              Team Lineup <span id="headerVersionSpan" class="text-slate-400 font-semibold">· Bot Config v6.2</span>
+              Team Lineup <span id="headerVersionSpan" class="text-slate-400 font-semibold">· Bot Config v6.3</span>
             </h1>
             <div class="flex items-center gap-1.5 text-[11px] text-slate-400">
               <span class="font-mono">config/</span>
@@ -370,18 +370,22 @@
               </select>
             </div>
 
-            <div id="wrapKurooBlockCard" class="rounded-xl ui-subtle border p-3 flex flex-wrap items-center justify-between gap-3">
+            <div id="wrapKurooBlockCard" class="rounded-xl ui-subtle border p-3 space-y-2.5">
               <label class="flex items-center gap-2.5 cursor-pointer">
                 <input id="chkManualKuroo" type="checkbox" class="w-4 h-4 accent-[#ea6a1f]" />
                 <div>
                   <div class="text-xs font-bold ui-text flex items-center gap-1.5">
                     <span data-i18n="lbl_manual_kuroo">Contre manuel (CC)</span>
-                    <span class="px-1.5 py-0.5 rounded bg-orange-100 font-mono text-[10px] font-bold text-[#ea6a1f]">v6.1</span>
+                    <span class="px-1.5 py-0.5 rounded bg-orange-100 font-mono text-[10px] font-bold text-[#ea6a1f]">v6.3</span>
                     <button type="button" class="help-tip" data-tip="tip_manual_kuroo">?</button>
                   </div>
                   <p data-i18n="desc_manual_kuroo" class="text-[11px] ui-faint">Coupe l'Auto avant l'attaque adverse pour bloquer, puis repasse aussitôt en Auto.</p>
                 </div>
               </label>
+              <div id="kurooBlockSubPanel" class="hidden pt-2 border-t ui-border max-w-[240px]">
+                <label for="inpKurooTurn" class="block text-[11px] font-semibold ui-faint mb-1" data-i18n="lbl_kuroo_turn">Activer dès le tour (0 = Phase 2)</label>
+                <input id="inpKurooTurn" type="number" min="0" max="20" value="0" class="ui-input w-full rounded-lg px-2.5 py-1.5 font-mono text-xs" />
+              </div>
             </div>
 
             <div class="rounded-xl ui-subtle border p-3 space-y-2.5">
@@ -434,7 +438,7 @@
                   <div>
                     <div class="text-xs font-bold ui-text flex items-center gap-1.5">
                       <span data-i18n="lbl_futakuchi">Futakuchi + Aone v2 (CC / IT)</span>
-                      <span class="px-1.5 py-0.5 rounded bg-orange-100 font-mono text-[10px] font-bold text-[#ea6a1f]">v6.2</span>
+                      <span class="px-1.5 py-0.5 rounded bg-orange-100 font-mono text-[10px] font-bold text-[#ea6a1f]">v6.3</span>
                       <button type="button" class="help-tip" data-tip="tip_futakuchi">?</button>
                     </div>
                     <p data-i18n="desc_futakuchi" class="text-[11px] ui-faint">1 ou 2 attaques après bloc Aone v2 (Auto en CC) ou Futakuchi.</p>
@@ -454,18 +458,9 @@
                       </select>
                     </div>
                   </div>
-                  <div id="fkSecondPanel" class="hidden space-y-2 pt-1.5 border-t ui-border">
-                    <div>
-                      <label for="selFutakuchiSecondMode" class="block text-[11px] font-semibold ui-faint mb-1" data-i18n="lbl_fk_2nd_mode">Mode 2e attaque</label>
-                      <select id="selFutakuchiSecondMode" class="ui-input w-full rounded-lg px-2 py-1.5 text-xs font-semibold">
-                        <option value="same_point" data-i18n="opt_fk_same_pt">2× sur le même point (2 blocs)</option>
-                        <option value="second_turn" data-i18n="opt_fk_2nd_turn">Sur 2 tours différents</option>
-                      </select>
-                    </div>
-                    <div id="fkTurn2Wrap" class="hidden">
-                      <label for="inpFutakuchiTurn2" class="block text-[11px] font-semibold ui-faint mb-1" data-i18n="lbl_fk_turn2">2e tour cible</label>
-                      <input id="inpFutakuchiTurn2" type="number" min="0" max="15" value="2" class="ui-input w-full rounded-lg px-2.5 py-1.5 font-mono text-xs" />
-                    </div>
+                  <div id="fkTurn2Wrap" class="hidden pt-1.5 border-t ui-border">
+                    <label for="inpFutakuchiTurn2" class="block text-[11px] font-semibold ui-faint mb-1" data-i18n="lbl_fk_turn2">2e tour cible (point différent)</label>
+                    <input id="inpFutakuchiTurn2" type="number" min="0" max="15" value="2" class="ui-input w-full rounded-lg px-2.5 py-1.5 font-mono text-xs" />
                   </div>
                   <label class="flex items-start gap-2 text-xs ui-muted cursor-pointer pt-1">
                     <input id="chkFutakuchiBlock" type="checkbox" class="mt-0.5 w-4 h-4 accent-[#0e7490] shrink-0" />
@@ -474,6 +469,19 @@
                       <div class="text-[10px] ui-faint" data-i18n="desc_fk_block">Décoché = Aone v2 bloque en Auto (CC), reprise manuelle après bloc.</div>
                     </div>
                   </label>
+                  <div class="pt-1.5 border-t ui-border space-y-2">
+                    <label class="flex items-start gap-2 text-xs ui-muted cursor-pointer">
+                      <input id="chkFutakuchiBadServe" type="checkbox" class="mt-0.5 w-4 h-4 accent-[#ea6a1f] shrink-0" />
+                      <div>
+                        <div class="font-semibold ui-text" data-i18n="lbl_fk_bad_serve">Service BAD manuel sur ses tours</div>
+                        <div class="text-[10px] ui-faint" data-i18n="desc_fk_bad_serve">Double tap sur la jauge (relance en manuel si 1er tour).</div>
+                      </div>
+                    </label>
+                    <div id="fkBadServeDelayWrap" class="hidden">
+                      <label for="inpFutakuchiBadDelay" class="block text-[11px] font-semibold ui-faint mb-1" data-i18n="lbl_fk_bad_delay">Attente entre les 2 taps (ms)</label>
+                      <input id="inpFutakuchiBadDelay" type="number" min="0" max="1500" step="10" value="240" class="ui-input w-full rounded-lg px-2.5 py-1.5 font-mono text-xs" />
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -922,7 +930,7 @@
         <!-- Direct Download PC Pack Card -->
         <div class="rounded-xl ui-subtle border p-3.5 flex flex-wrap items-center justify-between gap-3">
           <div class="min-w-0">
-            <div class="text-xs font-extrabold ui-text">Pack PC complet <span id="bridgeModalLatestVer" class="font-mono text-[#ea6a1f]">v6.1</span></div>
+            <div class="text-xs font-extrabold ui-text">Pack PC complet <span id="bridgeModalLatestVer" class="font-mono text-[#ea6a1f]">v6.3</span></div>
             <div class="text-[11px] ui-faint mt-0.5" data-i18n="br_dl_sub">Contient Contest_stable.py, bridge.py, start.bat et update.bat.</div>
           </div>
           <a id="btnBridgeDownloadPack" href="https://github.com/zencrow65/haikyu-contest/releases/latest" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl bg-[#ea6a1f] hover:bg-[#f97316] text-xs font-extrabold text-white shadow transition shrink-0" data-i18n="br_dl_pack">⬇ Télécharger le pack PC</a>

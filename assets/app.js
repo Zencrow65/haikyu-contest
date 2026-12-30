@@ -1,4 +1,4 @@
-/* Haikyu!! Fly High — Contest Bot Configurator v6.2 (Main Application Logic) */
+/* Haikyu!! Fly High — Contest Bot Configurator v6.3 (Main Application Logic) */
 (function () {
   'use strict';
 
@@ -29,8 +29,9 @@
     FUTAKUCHI_TURN: 1,
     FUTAKUCHI_BLOCK: false,
     FUTAKUCHI_ATTACKS: 1,
-    FUTAKUCHI_SECOND_MODE: 'same_point',
     FUTAKUCHI_TURN_2: 2,
+    FUTAKUCHI_BAD_SERVE: false,
+    FUTAKUCHI_BAD_SERVE_DELAY: 0.24,
 
     CHECK_UKAI: true,
     UKAI_MISSING: 'reset',
@@ -81,6 +82,7 @@
     NARROW_SPIKE_SEARCH: true,
 
     MANUAL_KUROO_BLOCK: false,
+    MANUAL_KUROO_BLOCK_TURN: 0,
     KUROO_BLOCK_AUTO_DELAY: 0.25,
     KUROO_BLOCK_GUARD: 5.5,
     KUROO_POPUP_PER_TURN: 2,
@@ -330,14 +332,14 @@
   function generateTxt() {
     const cleanName = sanitizeFilename(configName);
     const lines = [
-      `# Haikyu!! Fly High — Contest_stable.py v6.2 Config`,
+      `# Haikyu!! Fly High — Contest_stable.py v6.3 Config`,
       `# Profile: ${cleanName} (${cfg.GAME_MODE.toUpperCase()})`,
       ``,
     ];
 
     const sections = [
       { title: 'GAME MODE & STRATEGY', keys: ['GAME_MODE', 'CONCEDE_FIRST_POINT', 'TANAKA_ON_SECOND_POINT', 'TANAKA_TAKES_RALLY', 'TANAKA_ON_CUE', 'SKIP_ON_SERVICE_ERROR', 'AFTER_TANAKA_SPIKE', 'CLICK_MORAL_BOOST', 'COUNT_DEAD_RALLY_ONCE'] },
-      { title: 'EFFECTS & FUTAKUCHI', keys: ['CHECK_UKAI', 'UKAI_MISSING', 'MANUAL_KUROO_BLOCK', 'AONE', 'AONE_TURN', 'KOGANE', 'KOGANE_TURN', 'KOGANE_UNLOCKS_SUB', 'FUTAKUCHI', 'FUTAKUCHI_TURN', 'FUTAKUCHI_ATTACKS', 'FUTAKUCHI_SECOND_MODE', 'FUTAKUCHI_TURN_2', 'FUTAKUCHI_BLOCK'] },
+      { title: 'EFFECTS & FUTAKUCHI', keys: ['CHECK_UKAI', 'UKAI_MISSING', 'MANUAL_KUROO_BLOCK', 'MANUAL_KUROO_BLOCK_TURN', 'AONE', 'AONE_TURN', 'KOGANE', 'KOGANE_TURN', 'KOGANE_UNLOCKS_SUB', 'FUTAKUCHI', 'FUTAKUCHI_TURN', 'FUTAKUCHI_ATTACKS', 'FUTAKUCHI_TURN_2', 'FUTAKUCHI_BLOCK', 'FUTAKUCHI_BAD_SERVE', 'FUTAKUCHI_BAD_SERVE_DELAY'] },
       { title: 'LINE-UP (STARTING SLOTS 1-6)', keys: ['SPIKER_SLOT', 'TANAKA_SLOT', 'BLOCKER_SLOT', 'FUTAKUCHI_SLOT', 'AONE_SLOT'] },
       { title: 'SUBSTITUTIONS (bench, slot)', keys: ['SUBS_1', 'SUBS_1_TURN', 'SUBS_2', 'SUBS_2_TURN', 'SUBS_3', 'SUBS_3_TURN', 'SUBS_4', 'SUBS_4_TURN'] },
       { title: 'FILTERS & RESETS', keys: ['ENABLE_ISSUE_RESET', 'ISSUE_LIMIT', 'NO_ABANDON_SCORE_CONTRE', 'ENABLE_NO_KORAI_RESET', 'NO_KORAI_LIMIT', 'NO_ABANDON_SCORE_KORAI', 'OPPONENT_POINTS_LIMIT', 'NO_ABANDON_SCORE_CONCEDE', 'RELAUNCH_EVERY_N_RESETS'] },
@@ -460,6 +462,10 @@
         applied++;
         return;
       }
+      if (key === 'FUTAKUCHI_SECOND_MODE') {
+        applied++;
+        return;
+      }
       if (Object.prototype.hasOwnProperty.call(SCRIPT_DEFAULTS, key)) {
         const parsed = parsePyValue(valRaw);
         if (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && parsed.__raw !== undefined) {
@@ -513,11 +519,11 @@
     if (cfg.FUTAKUCHI && cfg.FUTAKUCHI_TURN < firstTurn) {
       warns.push(isFr ? `FUTAKUCHI_TURN (${cfg.FUTAKUCHI_TURN}) < 1er tour (${firstTurn}).` : `FUTAKUCHI_TURN (${cfg.FUTAKUCHI_TURN}) < first turn (${firstTurn}).`);
     }
-    if (cfg.FUTAKUCHI && Number(cfg.FUTAKUCHI_ATTACKS) === 2 && cfg.FUTAKUCHI_SECOND_MODE === 'second_turn') {
+    if (cfg.FUTAKUCHI && Number(cfg.FUTAKUCHI_ATTACKS) === 2) {
       if (cfg.FUTAKUCHI_TURN_2 < firstTurn) {
         warns.push(isFr ? `FUTAKUCHI_TURN_2 (${cfg.FUTAKUCHI_TURN_2}) < 1er tour (${firstTurn}).` : `FUTAKUCHI_TURN_2 (${cfg.FUTAKUCHI_TURN_2}) < first turn (${firstTurn}).`);
       } else if (cfg.FUTAKUCHI_TURN_2 === cfg.FUTAKUCHI_TURN) {
-        warns.push(isFr ? 'FUTAKUCHI_TURN_2 est égal à FUTAKUCHI_TURN : utilisez plutôt « 2× sur le même point ».' : 'FUTAKUCHI_TURN_2 equals FUTAKUCHI_TURN: use "2× on same point" instead.');
+        warns.push(isFr ? 'FUTAKUCHI_TURN_2 doit être différent de FUTAKUCHI_TURN (2e attaque sur un autre point).' : 'FUTAKUCHI_TURN_2 must differ from FUTAKUCHI_TURN (2nd attack on another point).');
       }
     }
     if (cfg.KOGANE && cfg.KOGANE_UNLOCKS_SUB > 0 && (!cfg[`SUBS_${cfg.KOGANE_UNLOCKS_SUB}`].length)) {
@@ -599,19 +605,27 @@
             ? (isFr ? `bloc manuel Aone v2 (#${cfg.AONE_SLOT})` : `manual Aone v2 block (#${cfg.AONE_SLOT})`)
             : (isFr ? 'bloc Auto Aone v2 → reprise manuelle' : 'Auto Aone v2 block → manual takeover'));
       const att = Number(cfg.FUTAKUCHI_ATTACKS) === 2 ? 2 : 1;
-      if (att === 2 && cfg.FUTAKUCHI_SECOND_MODE === 'second_turn') {
+      const badMs = Math.round((Number(cfg.FUTAKUCHI_BAD_SERVE_DELAY) || 0.24) * 1000);
+      const fkTurns = att === 2 ? [cfg.FUTAKUCHI_TURN, cfg.FUTAKUCHI_TURN_2] : [cfg.FUTAKUCHI_TURN];
+      const badFirst = !it && cfg.FUTAKUCHI_BAD_SERVE && fkTurns.includes(cfg.CONCEDE_FIRST_POINT ? 0 : 1);
+      const badTxt = cfg.FUTAKUCHI_BAD_SERVE
+        ? (isFr
+            ? ` · service BAD (${badMs} ms${badFirst ? ', relance en manuel' : ''})`
+            : ` · BAD serve (${badMs} ms${badFirst ? ', manual relaunch' : ''})`)
+        : '';
+      if (att === 2) {
         steps.push({
           tag: `T${cfg.FUTAKUCHI_TURN} & T${cfg.FUTAKUCHI_TURN_2}`,
           text: isFr
-            ? `Futakuchi (2 tours) : ${blkTxt} → spike (#${cfg.FUTAKUCHI_SLOT}) aux tours ${cfg.FUTAKUCHI_TURN} et ${cfg.FUTAKUCHI_TURN_2}.`
-            : `Futakuchi (2 turns): ${blkTxt} → spike (#${cfg.FUTAKUCHI_SLOT}) on turns ${cfg.FUTAKUCHI_TURN} & ${cfg.FUTAKUCHI_TURN_2}.`,
+            ? `Futakuchi (2 tours) : ${blkTxt} → spike (#${cfg.FUTAKUCHI_SLOT}) aux tours ${cfg.FUTAKUCHI_TURN} et ${cfg.FUTAKUCHI_TURN_2}${badTxt}.`
+            : `Futakuchi (2 turns): ${blkTxt} → spike (#${cfg.FUTAKUCHI_SLOT}) on turns ${cfg.FUTAKUCHI_TURN} & ${cfg.FUTAKUCHI_TURN_2}${badTxt}.`,
         });
       } else {
         steps.push({
           tag: `T${cfg.FUTAKUCHI_TURN}`,
           text: isFr
-            ? `Futakuchi (${att}× même point) : ${blkTxt} → spike (#${cfg.FUTAKUCHI_SLOT})${att === 2 ? ' ×2 (2 blocs requis)' : ''}.`
-            : `Futakuchi (${att}× same point): ${blkTxt} → spike (#${cfg.FUTAKUCHI_SLOT})${att === 2 ? ' ×2 (2 blocks required)' : ''}.`,
+            ? `Futakuchi : ${blkTxt} → spike (#${cfg.FUTAKUCHI_SLOT})${badTxt}.`
+            : `Futakuchi: ${blkTxt} → spike (#${cfg.FUTAKUCHI_SLOT})${badTxt}.`,
         });
       }
     }
@@ -634,12 +648,15 @@
     }
     later.sort((a, b) => a.o - b.o).forEach(e => steps.push(e));
     if (cfg.MANUAL_KUROO_BLOCK && !it) {
+      const kTurn = Number(cfg.MANUAL_KUROO_BLOCK_TURN) || 0;
+      const kWhenFr = kTurn > 0 ? ` (dès T${kTurn})` : '';
+      const kWhenEn = kTurn > 0 ? ` (from T${kTurn})` : '';
       steps.push({
-        tag: isFr ? 'Contre' : 'Block',
+        tag: isFr ? `Contre${kTurn > 0 ? ' T' + kTurn : ''}` : `Block${kTurn > 0 ? ' T' + kTurn : ''}`,
         accent: true,
         text: isFr
-          ? `Phase 2 : contre manuel (#${cfg.BLOCKER_SLOT}) anticipé puis retour Auto immédiat.`
-          : `Phase 2: anticipated manual block (#${cfg.BLOCKER_SLOT}) then immediate return to Auto.`,
+          ? `Phase 2${kWhenFr} : contre manuel (#${cfg.BLOCKER_SLOT}) anticipé puis retour Auto immédiat.`
+          : `Phase 2${kWhenEn}: anticipated manual block (#${cfg.BLOCKER_SLOT}) then immediate return to Auto.`,
       });
     }
     return steps;
@@ -917,10 +934,11 @@
     document.getElementById('koganeSubPanel').classList.toggle('hidden', !cfg.KOGANE);
     document.getElementById('aoneSubPanel').classList.toggle('hidden', !cfg.AONE);
     document.getElementById('wrapKurooBlockCard').classList.toggle('opacity-50', it);
+    document.getElementById('kurooBlockSubPanel').classList.toggle('hidden', !cfg.MANUAL_KUROO_BLOCK || it);
     document.getElementById('futakuchiSubPanel').classList.toggle('hidden', !cfg.FUTAKUCHI);
     const isFk2 = Number(cfg.FUTAKUCHI_ATTACKS) === 2;
-    document.getElementById('fkSecondPanel').classList.toggle('hidden', !isFk2);
-    document.getElementById('fkTurn2Wrap').classList.toggle('hidden', !(isFk2 && cfg.FUTAKUCHI_SECOND_MODE === 'second_turn'));
+    document.getElementById('fkTurn2Wrap').classList.toggle('hidden', !isFk2);
+    document.getElementById('fkBadServeDelayWrap').classList.toggle('hidden', !cfg.FUTAKUCHI_BAD_SERVE);
     document.getElementById('personalWebhookPanel').classList.toggle('hidden', !cfg.WEBHOOK_PERSONAL_ENABLED);
     document.getElementById('btnTestWebhook').disabled = !cfg.WEBHOOK_PERSONAL_ENABLED;
     document.getElementById('btnTestWebhook').classList.toggle('opacity-40', !cfg.WEBHOOK_PERSONAL_ENABLED);
@@ -949,6 +967,7 @@
 
     document.getElementById('chkUkai').checked = !!cfg.CHECK_UKAI;
     document.getElementById('chkManualKuroo').checked = !!cfg.MANUAL_KUROO_BLOCK;
+    document.getElementById('inpKurooTurn').value = Number(cfg.MANUAL_KUROO_BLOCK_TURN) || 0;
     document.getElementById('selUkaiMissing').value = cfg.UKAI_MISSING || 'reset';
     document.getElementById('chkKogane').checked = !!cfg.KOGANE;
     document.getElementById('inpKoganeTurn').value = cfg.KOGANE_TURN;
@@ -958,9 +977,10 @@
     document.getElementById('chkFutakuchi').checked = !!cfg.FUTAKUCHI;
     document.getElementById('inpFutakuchiTurn').value = cfg.FUTAKUCHI_TURN;
     document.getElementById('selFutakuchiAttacks').value = String(Number(cfg.FUTAKUCHI_ATTACKS) === 2 ? 2 : 1);
-    document.getElementById('selFutakuchiSecondMode').value = cfg.FUTAKUCHI_SECOND_MODE === 'second_turn' ? 'second_turn' : 'same_point';
     document.getElementById('inpFutakuchiTurn2').value = cfg.FUTAKUCHI_TURN_2;
     document.getElementById('chkFutakuchiBlock').checked = !!cfg.FUTAKUCHI_BLOCK;
+    document.getElementById('chkFutakuchiBadServe').checked = !!cfg.FUTAKUCHI_BAD_SERVE;
+    document.getElementById('inpFutakuchiBadDelay').value = Math.round((Number.isFinite(Number(cfg.FUTAKUCHI_BAD_SERVE_DELAY)) ? Number(cfg.FUTAKUCHI_BAD_SERVE_DELAY) : 0.24) * 1000);
 
     document.getElementById('chkIssueReset').checked = !!cfg.ENABLE_ISSUE_RESET;
     document.getElementById('inpIssueLimit').value = cfg.ISSUE_LIMIT;
@@ -2061,6 +2081,7 @@
 
     document.getElementById('chkUkai').addEventListener('change', e => { cfg.CHECK_UKAI = e.target.checked; renderAll(); });
     document.getElementById('chkManualKuroo').addEventListener('change', e => { cfg.MANUAL_KUROO_BLOCK = e.target.checked; renderAll(); });
+    document.getElementById('inpKurooTurn').addEventListener('input', e => { cfg.MANUAL_KUROO_BLOCK_TURN = Math.max(0, Math.min(20, parseInt(e.target.value, 10) || 0)); renderAll(); });
     document.getElementById('selUkaiMissing').addEventListener('change', e => { cfg.UKAI_MISSING = e.target.value; renderAll(); });
     document.getElementById('chkKogane').addEventListener('change', e => { cfg.KOGANE = e.target.checked; renderAll(); });
     document.getElementById('inpKoganeTurn').addEventListener('input', e => { cfg.KOGANE_TURN = Math.max(0, parseInt(e.target.value, 10) || 0); renderAll(); });
@@ -2069,10 +2090,22 @@
     document.getElementById('inpAoneTurn').addEventListener('input', e => { cfg.AONE_TURN = Math.max(0, parseInt(e.target.value, 10) || 0); renderAll(); });
     document.getElementById('chkFutakuchi').addEventListener('change', e => { cfg.FUTAKUCHI = e.target.checked; renderAll(); });
     document.getElementById('inpFutakuchiTurn').addEventListener('input', e => { cfg.FUTAKUCHI_TURN = Math.max(0, parseInt(e.target.value, 10) || 0); renderAll(); });
-    document.getElementById('selFutakuchiAttacks').addEventListener('change', e => { cfg.FUTAKUCHI_ATTACKS = Number(e.target.value) === 2 ? 2 : 1; renderAll(); });
-    document.getElementById('selFutakuchiSecondMode').addEventListener('change', e => { cfg.FUTAKUCHI_SECOND_MODE = e.target.value === 'second_turn' ? 'second_turn' : 'same_point'; renderAll(); });
+    document.getElementById('selFutakuchiAttacks').addEventListener('change', e => {
+      cfg.FUTAKUCHI_ATTACKS = Number(e.target.value) === 2 ? 2 : 1;
+      if (cfg.FUTAKUCHI_ATTACKS === 2 && cfg.FUTAKUCHI_TURN_2 === cfg.FUTAKUCHI_TURN) {
+        cfg.FUTAKUCHI_TURN_2 = cfg.FUTAKUCHI_TURN + 1;
+        document.getElementById('inpFutakuchiTurn2').value = cfg.FUTAKUCHI_TURN_2;
+      }
+      renderAll();
+    });
     document.getElementById('inpFutakuchiTurn2').addEventListener('input', e => { cfg.FUTAKUCHI_TURN_2 = Math.max(0, parseInt(e.target.value, 10) || 0); renderAll(); });
     document.getElementById('chkFutakuchiBlock').addEventListener('change', e => { cfg.FUTAKUCHI_BLOCK = e.target.checked; renderAll(); });
+    document.getElementById('chkFutakuchiBadServe').addEventListener('change', e => { cfg.FUTAKUCHI_BAD_SERVE = e.target.checked; renderAll(); });
+    document.getElementById('inpFutakuchiBadDelay').addEventListener('input', e => {
+      const ms = parseFloat(e.target.value);
+      if (Number.isFinite(ms)) cfg.FUTAKUCHI_BAD_SERVE_DELAY = Math.max(0, Math.min(1.5, ms / 1000));
+      renderAll();
+    });
 
     document.getElementById('chkIssueReset').addEventListener('change', e => { cfg.ENABLE_ISSUE_RESET = e.target.checked; renderAll(); });
     document.getElementById('inpIssueLimit').addEventListener('input', e => { cfg.ISSUE_LIMIT = Math.max(0, parseInt(e.target.value, 10) || 0); renderAll(); });

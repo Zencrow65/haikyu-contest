@@ -1,9 +1,9 @@
 {
-  "version": "6.2",
+  "version": "6.3",
   "bridge_version": "1.6",
-  "released_at": "2026-12-28",
-  "download_url": "https://github.com/zencrow65/haikyu-contest/releases/latest/download/Haikyu_Bot_v6_2_PC_Pack.zip",
+  "released_at": "2026-12-30",
+  "download_url": "https://github.com/zencrow65/haikyu-contest/releases/latest/download/Haikyu_Bot_v6_3_PC_Pack.zip",
   "release_page": "https://github.com/zencrow65/haikyu-contest/releases/latest",
-  "notes_fr": "Futakuchi + Aone v2 (1 ou 2 attaques, bloc Auto en CC), pre-check LDPlayer, MAJ 1-clic depuis le site, Webhooks Club/Perso + bilan & Watchdog, et nettoyage auto captures/replays.",
-  "notes_en": "Futakuchi + Aone v2 (1 or 2 spikes, Auto block in CC), LDPlayer pre-check, 1-click web updater, Club/Personal Webhooks + summary & Watchdog, and screenshot/replay cleanup."
+  "notes_fr": "v6.3 : 2e attaque Futakuchi sur un autre tour, service BAD (240 ms) sur les tours Futakuchi (relances en manuel si 1er tour), et activation du contre manuel Kuroo à partir d'un tour choisi.",
+  "notes_en": "v6.3: Futakuchi 2nd attack strictly on another turn, manual BAD serve (240 ms) on Futakuchi turns (relaunch in manual if 1st turn), and turn-gated manual Kuroo block."
 }
